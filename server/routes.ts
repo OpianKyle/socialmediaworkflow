@@ -1,16 +1,157 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth } from "./auth";
+import { api } from "@shared/routes";
+import { z } from "zod";
+import { scrypt, randomBytes } from "crypto";
+import { promisify } from "util";
+
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${buf.toString("hex")}.${salt}`;
+}
+
+async function seed() {
+  const admin = await storage.getUserByUsername("admin");
+  if (!admin) {
+    const password = await hashPassword("admin123");
+    await storage.createUser({
+      username: "admin",
+      password,
+      role: "admin"
+    });
+    console.log("Seeded admin user");
+  }
+
+  const broker = await storage.getUserByUsername("broker");
+  if (!broker) {
+    const password = await hashPassword("broker123");
+    const user = await storage.createUser({
+      username: "broker",
+      password,
+      role: "broker"
+    });
+    await storage.createBrokerProfile({
+        userId: user.id,
+        fullName: "John Broker",
+        bio: "Experienced financial advisor with over 10 years of experience.",
+        specialties: ["Investment", "Retirement Planning"],
+        experienceYears: 10,
+        serviceAreas: ["New York", "New Jersey"],
+        contactEmail: "john@broker.com",
+        contactPhone: "555-0123",
+        photoUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=John",
+    });
+    console.log("Seeded broker user");
+  }
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  setupAuth(app);
+  await seed();
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get(api.brokers.list.path, async (req, res) => {
+    const brokers = await storage.listBrokerProfiles();
+    res.json(brokers);
+  });
+
+  app.get(api.brokers.get.path, async (req, res) => {
+    const profile = await storage.getBrokerProfileById(Number(req.params.id));
+    if (!profile) return res.status(404).json({ message: "Broker not found" });
+    res.json(profile);
+  });
+
+  app.post(api.brokers.createProfile.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const userId = (req.user as any).id;
+    const existing = await storage.getBrokerProfile(userId);
+    if (existing) return res.status(400).json({ message: "Profile already exists" });
+
+    try {
+      const input = api.brokers.createProfile.input.parse(req.body);
+      const profile = await storage.createBrokerProfile({ ...input, userId });
+      res.status(201).json(profile);
+    } catch (err) {
+      if (err instanceof z.ZodError) res.status(400).json(err.errors);
+      else throw err;
+    }
+  });
+
+  app.put(api.brokers.updateProfile.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const profileId = Number(req.params.id);
+    const profile = await storage.getBrokerProfileById(profileId);
+    if (!profile) return res.status(404).json({ message: "Profile not found" });
+
+    if (profile.userId !== (req.user as any).id && (req.user as any).role !== "admin") {
+      return res.sendStatus(403);
+    }
+
+    try {
+      const input = api.brokers.updateProfile.input.parse(req.body);
+      const updated = await storage.updateBrokerProfile(profileId, input);
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) res.status(400).json(err.errors);
+      else throw err;
+    }
+  });
+
+  app.post(api.leads.create.path, async (req, res) => {
+    try {
+      const input = api.leads.create.input.parse(req.body);
+      const lead = await storage.createLead(input);
+      res.status(201).json(lead);
+    } catch (err) {
+      if (err instanceof z.ZodError) res.status(400).json(err.errors);
+      else throw err;
+    }
+  });
+
+  app.get(api.leads.list.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as any;
+    if (user.role === "admin") {
+      const leads = await storage.listLeads();
+      res.json(leads);
+    } else {
+      const profile = await storage.getBrokerProfile(user.id);
+      if (!profile) return res.json([]);
+      const leads = await storage.listLeadsForBroker(profile.id);
+      res.json(leads);
+    }
+  });
+
+  app.patch(api.leads.updateStatus.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const leadId = Number(req.params.id);
+    const status = req.body.status;
+    // Todo: verify ownership
+    const lead = await storage.updateLeadStatus(leadId, status);
+    res.json(lead);
+  });
+
+  app.post(api.leads.addNote.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const leadId = Number(req.params.id);
+    const content = req.body.content;
+    const note = await storage.addLeadNote({ leadId, content });
+    res.status(201).json(note);
+  });
+
+  app.get(api.leads.getNotes.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const leadId = Number(req.params.id);
+    const notes = await storage.getLeadNotes(leadId);
+    res.json(notes);
+  });
 
   return httpServer;
 }

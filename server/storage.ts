@@ -1,38 +1,115 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { users, brokerProfiles, leads, leadNotes, type User, type InsertUser, type BrokerProfile, type InsertBrokerProfile, type Lead, type InsertLead, type LeadNote, type InsertLeadNote } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { pool } from "./db";
 
-// modify the interface with any CRUD methods
-// you might need
+const PostgresSessionStore = connectPg(session);
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
+  getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+
+  getBrokerProfile(userId: number): Promise<BrokerProfile | undefined>;
+  getBrokerProfileById(id: number): Promise<BrokerProfile | undefined>;
+  createBrokerProfile(profile: InsertBrokerProfile): Promise<BrokerProfile>;
+  updateBrokerProfile(id: number, profile: Partial<InsertBrokerProfile>): Promise<BrokerProfile>;
+  listBrokerProfiles(): Promise<BrokerProfile[]>;
+
+  createLead(lead: InsertLead): Promise<Lead>;
+  getLead(id: number): Promise<Lead | undefined>;
+  listLeads(): Promise<Lead[]>;
+  listLeadsForBroker(brokerId: number): Promise<Lead[]>;
+  updateLeadStatus(id: number, status: string): Promise<Lead>;
+
+  addLeadNote(note: InsertLeadNote): Promise<LeadNote>;
+  getLeadNotes(leadId: number): Promise<LeadNote[]>;
+
+  sessionStore: session.Store;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+export class DatabaseStorage implements IStorage {
+  sessionStore: session.Store;
 
   constructor() {
-    this.users = new Map();
+    this.sessionStore = new PostgresSessionStore({
+      pool,
+      createTableIfMissing: true,
+    });
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async getBrokerProfile(userId: number): Promise<BrokerProfile | undefined> {
+    const [profile] = await db.select().from(brokerProfiles).where(eq(brokerProfiles.userId, userId));
+    return profile;
+  }
+
+  async getBrokerProfileById(id: number): Promise<BrokerProfile | undefined> {
+    const [profile] = await db.select().from(brokerProfiles).where(eq(brokerProfiles.id, id));
+    return profile;
+  }
+
+  async createBrokerProfile(profile: InsertBrokerProfile): Promise<BrokerProfile> {
+    const [newProfile] = await db.insert(brokerProfiles).values(profile).returning();
+    return newProfile;
+  }
+
+  async updateBrokerProfile(id: number, updates: Partial<InsertBrokerProfile>): Promise<BrokerProfile> {
+    const [updated] = await db.update(brokerProfiles).set(updates).where(eq(brokerProfiles.id, id)).returning();
+    return updated;
+  }
+
+  async listBrokerProfiles(): Promise<BrokerProfile[]> {
+    return await db.select().from(brokerProfiles);
+  }
+
+  async createLead(lead: InsertLead): Promise<Lead> {
+    const [newLead] = await db.insert(leads).values(lead).returning();
+    return newLead;
+  }
+
+  async getLead(id: number): Promise<Lead | undefined> {
+    const [lead] = await db.select().from(leads).where(eq(leads.id, id));
+    return lead;
+  }
+
+  async listLeads(): Promise<Lead[]> {
+    return await db.select().from(leads).orderBy(desc(leads.createdAt));
+  }
+
+  async listLeadsForBroker(brokerId: number): Promise<Lead[]> {
+    return await db.select().from(leads).where(eq(leads.brokerId, brokerId)).orderBy(desc(leads.createdAt));
+  }
+
+  async updateLeadStatus(id: number, status: string): Promise<Lead> {
+    const [updated] = await db.update(leads).set({ status }).where(eq(leads.id, id)).returning();
+    return updated;
+  }
+
+  async addLeadNote(note: InsertLeadNote): Promise<LeadNote> {
+    const [newNote] = await db.insert(leadNotes).values(note).returning();
+    return newNote;
+  }
+
+  async getLeadNotes(leadId: number): Promise<LeadNote[]> {
+    return await db.select().from(leadNotes).where(eq(leadNotes.leadId, leadId)).orderBy(desc(leadNotes.createdAt));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
