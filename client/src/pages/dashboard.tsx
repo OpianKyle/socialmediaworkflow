@@ -1,0 +1,478 @@
+import { useEffect, useState } from "react";
+import { Layout } from "@/components/layout";
+import { useAuth } from "@/hooks/use-auth";
+import { useLeads, useUpdateLeadStatus } from "@/hooks/use-leads";
+import { useCreateProfile, useUpdateProfile, useBrokers } from "@/hooks/use-brokers";
+import { useLocation } from "wouter";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer 
+} from "recharts";
+import { 
+  Users, 
+  TrendingUp, 
+  MessageSquare, 
+  Loader2, 
+  AlertCircle 
+} from "lucide-react";
+
+export default function Dashboard() {
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const [, setLocation] = useLocation();
+  const { data: leads, isLoading: isLeadsLoading } = useLeads();
+  const updateStatus = useUpdateLeadStatus();
+  const { data: brokers } = useBrokers();
+  const createProfile = useCreateProfile();
+  const updateProfile = useUpdateProfile();
+  const { toast } = useToast();
+  
+  const [profileForm, setProfileForm] = useState({
+    fullName: "",
+    bio: "",
+    experienceYears: 0,
+    contactEmail: "",
+    contactPhone: "",
+    specialties: "", // comma separated
+    serviceAreas: "", // comma separated
+    photoUrl: "",
+  });
+
+  // Redirect if not logged in
+  useEffect(() => {
+    if (!isAuthLoading && !user) {
+      setLocation("/login");
+    }
+  }, [user, isAuthLoading, setLocation]);
+
+  // Find current broker profile
+  const myProfile = brokers?.find(b => b.userId === user?.id);
+
+  // Load profile data into form when available
+  useEffect(() => {
+    if (myProfile) {
+      setProfileForm({
+        fullName: myProfile.fullName,
+        bio: myProfile.bio,
+        experienceYears: myProfile.experienceYears,
+        contactEmail: myProfile.contactEmail,
+        contactPhone: myProfile.contactPhone,
+        specialties: myProfile.specialties?.join(", ") || "",
+        serviceAreas: myProfile.serviceAreas?.join(", ") || "",
+        photoUrl: myProfile.photoUrl || "",
+      });
+    }
+  }, [myProfile]);
+
+  const handleProfileSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const apiData = {
+      ...profileForm,
+      specialties: profileForm.specialties.split(",").map(s => s.trim()).filter(Boolean),
+      serviceAreas: profileForm.serviceAreas.split(",").map(s => s.trim()).filter(Boolean),
+    };
+    
+    if (myProfile) {
+      updateProfile.mutate({ id: myProfile.id, ...apiData }, {
+        onSuccess: () => toast({ title: "Profile updated successfully" })
+      });
+    } else {
+      createProfile.mutate(apiData, {
+        onSuccess: () => toast({ title: "Profile created successfully" })
+      });
+    }
+  };
+
+  if (isAuthLoading || isLeadsLoading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center min-h-[80vh]">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </Layout>
+    );
+  }
+
+  // Filter leads for this broker (mock logic since backend returns all leads for simplicity in this demo)
+  // In a real app, backend would filter by user context
+  const myLeads = leads?.filter(l => l.brokerId === myProfile?.id) || [];
+  
+  // Dashboard Stats
+  const totalLeads = myLeads.length;
+  const newLeads = myLeads.filter(l => l.status === "New").length;
+  const convertedLeads = myLeads.filter(l => l.status === "Converted").length;
+  
+  // Chart Data
+  const chartData = [
+    { name: 'New', count: newLeads },
+    { name: 'In Progress', count: myLeads.filter(l => l.status === "In Progress").length },
+    { name: 'Contacted', count: myLeads.filter(l => l.status === "Contacted").length },
+    { name: 'Converted', count: convertedLeads },
+    { name: 'Lost', count: myLeads.filter(l => l.status === "Lost").length },
+  ];
+
+  return (
+    <Layout>
+      <div className="bg-slate-50 border-b py-8">
+        <div className="container mx-auto px-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-3xl font-display font-bold text-foreground">Dashboard</h1>
+              <p className="text-muted-foreground">Welcome back, {user?.username}</p>
+            </div>
+            {!myProfile && (
+              <div className="bg-amber-100 text-amber-800 px-4 py-2 rounded-lg text-sm flex items-center border border-amber-200">
+                <AlertCircle className="w-4 h-4 mr-2" />
+                Please complete your profile to appear in the directory.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="overview" className="space-y-8">
+          <TabsList>
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="leads">Leads Management</TabsTrigger>
+            <TabsTrigger value="profile">Profile Settings</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-8">
+            <div className="grid gap-4 md:grid-cols-3">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Leads</CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{totalLeads}</div>
+                  <p className="text-xs text-muted-foreground">Lifetime inquiries</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">New Opportunities</CardTitle>
+                  <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{newLeads}</div>
+                  <p className="text-xs text-muted-foreground">Waiting for response</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {totalLeads > 0 ? Math.round((convertedLeads / totalLeads) * 100) : 0}%
+                  </div>
+                  <p className="text-xs text-muted-foreground">Leads turned clients</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+              <Card className="col-span-4">
+                <CardHeader>
+                  <CardTitle>Lead Status Distribution</CardTitle>
+                </CardHeader>
+                <CardContent className="pl-2">
+                  <div className="h-[300px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
+                        <YAxis fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
+                        <Tooltip 
+                          cursor={{ fill: 'rgba(0,0,0,0.05)' }} 
+                          contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} 
+                        />
+                        <Bar dataKey="count" fill="hsl(215 100% 35%)" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card className="col-span-3">
+                <CardHeader>
+                  <CardTitle>Recent Leads</CardTitle>
+                  <CardDescription>Latest inquiries received.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {myLeads.slice(0, 5).map((lead) => (
+                      <div key={lead.id} className="flex items-center justify-between pb-4 border-b last:border-0 last:pb-0">
+                        <div>
+                          <p className="font-medium text-sm">{lead.fullName}</p>
+                          <p className="text-xs text-muted-foreground">{lead.interestedIn}</p>
+                        </div>
+                        <Badge variant="outline" className={
+                          lead.status === "New" ? "bg-blue-50 text-blue-700 border-blue-200" : 
+                          lead.status === "Converted" ? "bg-green-50 text-green-700 border-green-200" :
+                          ""
+                        }>
+                          {lead.status}
+                        </Badge>
+                      </div>
+                    ))}
+                    {myLeads.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-4">No leads yet.</p>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="leads">
+            <Card>
+              <CardHeader>
+                <CardTitle>All Leads</CardTitle>
+                <CardDescription>Manage and track your client interactions.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Contact</TableHead>
+                      <TableHead>Interest</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {myLeads.map((lead) => (
+                      <TableRow key={lead.id}>
+                        <TableCell className="font-medium">{lead.fullName}</TableCell>
+                        <TableCell>
+                          <div className="flex flex-col text-xs text-muted-foreground">
+                            <span>{lead.email}</span>
+                            <span>{lead.phone}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>{lead.interestedIn}</TableCell>
+                        <TableCell>{lead.createdAt ? format(new Date(lead.createdAt), 'MMM d, yyyy') : '-'}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={
+                            lead.status === "New" ? "bg-blue-50 text-blue-700 border-blue-200" : 
+                            lead.status === "Converted" ? "bg-green-50 text-green-700 border-green-200" :
+                            lead.status === "Lost" ? "bg-red-50 text-red-700 border-red-200" :
+                            "bg-slate-50"
+                          }>
+                            {lead.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button variant="ghost" size="sm">Details</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>{lead.fullName}</DialogTitle>
+                              </DialogHeader>
+                              <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <Label className="text-xs text-muted-foreground">Contact Method</Label>
+                                    <p className="text-sm font-medium">{lead.contactMethod}</p>
+                                  </div>
+                                  <div>
+                                    <Label className="text-xs text-muted-foreground">Interest</Label>
+                                    <p className="text-sm font-medium">{lead.interestedIn}</p>
+                                  </div>
+                                </div>
+                                <div>
+                                  <Label className="text-xs text-muted-foreground">Message</Label>
+                                  <div className="bg-slate-50 p-3 rounded-md text-sm mt-1">
+                                    {lead.message || "No message provided."}
+                                  </div>
+                                </div>
+                                <div className="pt-4 border-t">
+                                  <Label className="mb-2 block">Update Status</Label>
+                                  <div className="flex flex-wrap gap-2">
+                                    {["New", "Contacted", "In Progress", "Converted", "Lost"].map((status) => (
+                                      <Button 
+                                        key={status}
+                                        size="sm" 
+                                        variant={lead.status === status ? "default" : "outline"}
+                                        onClick={() => updateStatus.mutate({ 
+                                          id: lead.id, 
+                                          status: status as any 
+                                        })}
+                                        disabled={lead.status === status || updateStatus.isPending}
+                                      >
+                                        {status}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {myLeads.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                          No leads found. Check back later!
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="profile">
+            <Card>
+              <CardHeader>
+                <CardTitle>Public Profile</CardTitle>
+                <CardDescription>
+                  This information will be displayed to potential clients.
+                </CardDescription>
+              </CardHeader>
+              <form onSubmit={handleProfileSubmit}>
+                <CardContent className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="fullName">Full Name</Label>
+                      <Input 
+                        id="fullName" 
+                        value={profileForm.fullName}
+                        onChange={(e) => setProfileForm({...profileForm, fullName: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="years">Years Experience</Label>
+                      <Input 
+                        id="years" 
+                        type="number"
+                        value={profileForm.experienceYears}
+                        onChange={(e) => setProfileForm({...profileForm, experienceYears: parseInt(e.target.value) || 0})}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Contact Email</Label>
+                      <Input 
+                        id="email" 
+                        type="email"
+                        value={profileForm.contactEmail}
+                        onChange={(e) => setProfileForm({...profileForm, contactEmail: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">Contact Phone</Label>
+                      <Input 
+                        id="phone" 
+                        value={profileForm.contactPhone}
+                        onChange={(e) => setProfileForm({...profileForm, contactPhone: e.target.value})}
+                        required
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="bio">Professional Bio</Label>
+                    <Textarea 
+                      id="bio" 
+                      className="min-h-[100px]"
+                      value={profileForm.bio}
+                      onChange={(e) => setProfileForm({...profileForm, bio: e.target.value})}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="specialties">Specialties (comma separated)</Label>
+                    <Input 
+                      id="specialties" 
+                      placeholder="Wealth Management, Insurance, Retirement Planning"
+                      value={profileForm.specialties}
+                      onChange={(e) => setProfileForm({...profileForm, specialties: e.target.value})}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="areas">Service Areas / Locations (comma separated)</Label>
+                    <Input 
+                      id="areas" 
+                      placeholder="New York, Boston, Remote"
+                      value={profileForm.serviceAreas}
+                      onChange={(e) => setProfileForm({...profileForm, serviceAreas: e.target.value})}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="photo">Profile Photo URL</Label>
+                    <Input 
+                      id="photo" 
+                      placeholder="https://..."
+                      value={profileForm.photoUrl}
+                      onChange={(e) => setProfileForm({...profileForm, photoUrl: e.target.value})}
+                    />
+                    <p className="text-xs text-muted-foreground">Tip: Use a professional headshot hosted online.</p>
+                  </div>
+                </CardContent>
+                <CardContent className="pt-0 flex justify-end">
+                  <Button type="submit" disabled={createProfile.isPending || updateProfile.isPending}>
+                    {(createProfile.isPending || updateProfile.isPending) && (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    )}
+                    Save Profile
+                  </Button>
+                </CardContent>
+              </form>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </Layout>
+  );
+}
