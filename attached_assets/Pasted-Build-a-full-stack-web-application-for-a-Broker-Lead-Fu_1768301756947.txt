@@ -1,0 +1,145 @@
+Build a full-stack web application for a Broker Lead Funnel & Broker Portal.
+
+Tech Stack
+
+Frontend: React (Vite) + Tailwind CSS
+
+Backend: Node.js + Express
+
+Database: PostgreSQL (use Prisma ORM)
+
+Authentication: JWT-based auth
+
+Deployment-ready for Replit
+
+1️⃣ Public Marketing Funnel (Lead Capture)
+
+Create a modern, mobile-responsive funnel website where brokers advertise their expertise.
+
+Pages:
+
+Landing Page
+
+Hero section: “Get Expert Financial Advice From Trusted Brokers”
+
+Short explanation of services
+
+Trust indicators (years of experience, certifications, client count)
+
+Call-to-action: “Get a Free Consultation”
+
+Broker Profile Page
+
+Broker name, photo, bio, specialties (investments, insurance, loans, etc.)
+
+Years of experience
+
+Service areas
+
+Contact CTA
+
+Lead Capture Form
+
+Full Name
+
+Email
+
+Phone Number
+
+Preferred Contact Method (Call / WhatsApp / Email)
+
+Service Interested In (dropdown)
+
+Short message
+
+Consent checkbox (POPIA compliant)
+
+On submit:
+
+Save the lead to the database
+
+Assign the lead to a specific broker
+
+Trigger a success confirmation screen
+
+2️⃣ Broker Portal (Authenticated)
+
+Create a secure dashboard for brokers.
+
+Features:
+
+Broker registration & login
+
+Broker profile management
+
+Dashboard overview:
+
+Total leads
+
+New leads
+
+Contacted leads
+
+Converted leads
+
+Leads Management:
+
+Table view of leads
+
+Lead status (New, Contacted, In Progress, Converted, Lost)
+
+Notes per lead
+
+Timestamp tracking
+
+Notifications:
+
+Real-time or in-app notification when a new lead is received
+
+3️⃣ Admin Panel
+
+Create an admin dashboard.
+
+Admin Capabilities:
+
+Approve or deactivate brokers
+
+View all brokers and their leads
+
+Assign leads manually
+
+View funnel performance analytics
+
+4️⃣ Database Models
+
+Include Prisma models for:
+
+User (role: admin | broker)
+
+BrokerProfile
+
+Lead
+
+LeadNotes
+
+Ensure relationships are properly defined.
+
+5️⃣ Extras (Nice-to-have)
+
+Email notification to broker when a new lead is submitted
+
+Broker public profile SEO-friendly URLs
+
+Clean UI with reusable components
+
+Output Expectations
+
+Generate full backend + frontend code
+
+Include database schema
+
+Provide instructions to run locally on Replit
+
+Keep the code modular and scalable
+
+The result should be a production-ready MVP suitable for financial brokers.
