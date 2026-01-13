@@ -50,12 +50,81 @@ async function seed() {
   }
 }
 
+import { setupAuth } from "./auth";
+import { api } from "@shared/routes";
+import { z } from "zod";
+import { openai } from "./openai";
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   setupAuth(app);
   await seed();
+
+  app.post(api.leads.generateSocialPosts.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as any;
+    const profile = await storage.getBrokerProfile(user.id);
+    if (!profile) return res.status(404).json({ message: "Profile not found" });
+
+    const month = new Date().getMonth() + 1;
+    const year = new Date().getFullYear();
+
+    const existing = await storage.listSocialPosts(profile.id, month, year);
+    if (existing.length >= 3) {
+      return res.status(400).json({ message: "Monthly limit reached" });
+    }
+
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          {
+            role: "system",
+            content: "You are a professional social media manager for financial brokers. Generate 3 engaging social media posts (one for LinkedIn, one for Facebook, one for Instagram) based on the broker's profile. Return a JSON object with a 'posts' array, where each object has 'platform' and 'content' fields.",
+          },
+          {
+            role: "user",
+            content: `Broker Name: ${profile.fullName}\nSpecialties: ${profile.specialties?.join(", ")}\nBio: ${profile.bio}`,
+          },
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const data = JSON.parse(response.choices[0].message.content || '{"posts": []}');
+      const posts = data.posts || [];
+
+      const savedPosts = [];
+      for (const p of posts) {
+        const saved = await storage.createSocialPost({
+          brokerId: profile.id,
+          content: p.content,
+          platform: p.platform as any,
+          month,
+          year,
+        });
+        savedPosts.push(saved);
+      }
+
+      res.status(201).json(savedPosts);
+    } catch (err) {
+      console.error("AI Generation error:", err);
+      res.status(500).json({ message: "Failed to generate posts" });
+    }
+  });
+
+  app.get(api.leads.getSocialPosts.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as any;
+    const profile = await storage.getBrokerProfile(user.id);
+    if (!profile) return res.status(404).json({ message: "Profile not found" });
+
+    const month = new Date().getMonth() + 1;
+    const year = new Date().getFullYear();
+    const posts = await storage.listSocialPosts(profile.id, month, year);
+    res.json(posts);
+  });
 
   app.get(api.brokers.list.path, async (req, res) => {
     const brokers = await storage.listBrokerProfiles();

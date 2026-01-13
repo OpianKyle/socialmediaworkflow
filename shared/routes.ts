@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertUserSchema, insertBrokerProfileSchema, insertLeadSchema, insertLeadNoteSchema, brokerProfiles, leads, leadNotes } from './schema';
+import { insertUserSchema, insertBrokerProfileSchema, insertLeadSchema, insertLeadNoteSchema, insertSocialPostSchema, brokerProfiles, leads, leadNotes, socialPosts } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -124,6 +124,21 @@ export const api = {
       path: '/api/leads/:id/notes',
       responses: {
         200: z.array(z.custom<typeof leadNotes.$inferSelect>()),
+      },
+    },
+    generateSocialPosts: {
+      method: 'POST' as const,
+      path: '/api/brokers/social-posts/generate',
+      responses: {
+        201: z.array(z.custom<typeof socialPosts.$inferSelect>()),
+        400: errorSchemas.validation,
+      },
+    },
+    getSocialPosts: {
+      method: 'GET' as const,
+      path: '/api/brokers/social-posts',
+      responses: {
+        200: z.array(z.custom<typeof socialPosts.$inferSelect>()),
       },
     },
   },

@@ -41,6 +41,16 @@ export const leads = pgTable("leads", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const socialPosts = pgTable("social_posts", {
+  id: serial("id").primaryKey(),
+  brokerId: integer("broker_id").notNull().references(() => brokerProfiles.id),
+  content: text("content").notNull(),
+  month: integer("month").notNull(), // 1-12
+  year: integer("year").notNull(),
+  platform: text("platform", { enum: ["LinkedIn", "Facebook", "Instagram", "X"] }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const leadNotes = pgTable("lead_notes", {
   id: serial("id").primaryKey(),
   leadId: integer("lead_id").notNull().references(() => leads.id),
@@ -73,6 +83,13 @@ export const leadsRelations = relations(leads, ({ one, many }) => ({
   notes: many(leadNotes),
 }));
 
+export const socialPostsRelations = relations(socialPosts, ({ one }) => ({
+  broker: one(brokerProfiles, {
+    fields: [socialPosts.brokerId],
+    references: [brokerProfiles.id],
+  }),
+}));
+
 export const leadNotesRelations = relations(leadNotes, ({ one }) => ({
   lead: one(leads, {
     fields: [leadNotes.leadId],
@@ -86,6 +103,7 @@ export const insertUserSchema = createInsertSchema(users).pick({ username: true,
 export const insertBrokerProfileSchema = createInsertSchema(brokerProfiles).omit({ id: true, userId: true, createdAt: true, isVerified: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, status: true, createdAt: true });
 export const insertLeadNoteSchema = createInsertSchema(leadNotes).omit({ id: true, createdAt: true });
+export const insertSocialPostSchema = createInsertSchema(socialPosts).omit({ id: true, createdAt: true });
 
 // === TYPES ===
 
@@ -100,6 +118,9 @@ export type InsertLead = z.infer<typeof insertLeadSchema>;
 
 export type LeadNote = typeof leadNotes.$inferSelect;
 export type InsertLeadNote = z.infer<typeof insertLeadNoteSchema>;
+
+export type SocialPost = typeof socialPosts.$inferSelect;
+export type InsertSocialPost = z.infer<typeof insertSocialPostSchema>;
 
 export type CreateLeadRequest = InsertLead;
 export type UpdateLeadStatusRequest = { status: "New" | "Contacted" | "In Progress" | "Converted" | "Lost" };

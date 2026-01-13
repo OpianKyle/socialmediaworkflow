@@ -27,6 +27,9 @@ export interface IStorage {
   addLeadNote(note: InsertLeadNote): Promise<LeadNote>;
   getLeadNotes(leadId: number): Promise<LeadNote[]>;
 
+  createSocialPost(post: InsertSocialPost): Promise<SocialPost>;
+  listSocialPosts(brokerId: number, month: number, year: number): Promise<SocialPost[]>;
+
   sessionStore: session.Store;
 }
 
@@ -109,6 +112,15 @@ export class DatabaseStorage implements IStorage {
 
   async getLeadNotes(leadId: number): Promise<LeadNote[]> {
     return await db.select().from(leadNotes).where(eq(leadNotes.leadId, leadId)).orderBy(desc(leadNotes.createdAt));
+  }
+
+  async createSocialPost(post: InsertSocialPost): Promise<SocialPost> {
+    const [newPost] = await db.insert(socialPosts).values(post).returning();
+    return newPost;
+  }
+
+  async listSocialPosts(brokerId: number, month: number, year: number): Promise<SocialPost[]> {
+    return await db.select().from(socialPosts).where(eq(socialPosts.brokerId, brokerId)).where(eq(socialPosts.month, month)).where(eq(socialPosts.year, year));
   }
 }
 
