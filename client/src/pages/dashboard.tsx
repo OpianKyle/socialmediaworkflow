@@ -48,8 +48,14 @@ import {
   TrendingUp, 
   MessageSquare, 
   Loader2, 
-  AlertCircle 
+  AlertCircle,
+  Share2,
+  Copy,
+  Sparkles
 } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { api, buildUrl } from "@shared/routes";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Dashboard() {
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -61,16 +67,33 @@ export default function Dashboard() {
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
   
-  const [profileForm, setProfileForm] = useState({
-    fullName: "",
-    bio: "",
-    experienceYears: 0,
-    contactEmail: "",
-    contactPhone: "",
-    specialties: "", // comma separated
-    serviceAreas: "", // comma separated
-    photoUrl: "",
+  const { data: socialPosts, isLoading: isPostsLoading } = useQuery({
+    queryKey: [api.leads.getSocialPosts.path],
+    enabled: !!user && user.role === "broker",
   });
+
+  const generatePosts = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", api.leads.generateSocialPosts.path);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.leads.getSocialPosts.path] });
+      toast({ title: "Social posts generated successfully!" });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Failed to generate posts", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied to clipboard" });
+  };
 
   // Redirect if not logged in
   useEffect(() => {
@@ -170,6 +193,7 @@ export default function Dashboard() {
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="leads">Leads Management</TabsTrigger>
+            <TabsTrigger value="social">Social Media</TabsTrigger>
             <TabsTrigger value="profile">Profile Settings</TabsTrigger>
           </TabsList>
 
@@ -365,6 +389,68 @@ export default function Dashboard() {
                 </Table>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="social">
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-xl font-bold">Social Media Assistant</h2>
+                  <p className="text-sm text-muted-foreground">AI-generated content to help you stay active on social media.</p>
+                </div>
+                <Button 
+                  onClick={() => generatePosts.mutate()} 
+                  disabled={generatePosts.isPending || (socialPosts && socialPosts.length >= 3)}
+                >
+                  {generatePosts.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="mr-2 h-4 w-4" />
+                  )}
+                  Generate Monthly Posts
+                </Button>
+              </div>
+
+              {socialPosts && socialPosts.length > 0 ? (
+                <div className="grid gap-6 md:grid-cols-3">
+                  {socialPosts.map((post: any) => (
+                    <Card key={post.id} className="flex flex-col">
+                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">{post.platform}</CardTitle>
+                        <Share2 className="h-4 w-4 text-muted-foreground" />
+                      </CardHeader>
+                      <CardContent className="flex-1">
+                        <p className="text-sm whitespace-pre-wrap">{post.content}</p>
+                      </CardContent>
+                      <CardContent className="pt-0 flex justify-end">
+                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(post.content)}>
+                          <Copy className="h-4 w-4 mr-2" />
+                          Copy
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <Card className="bg-slate-50 border-dashed">
+                  <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+                    <div className="bg-white p-4 rounded-full shadow-sm mb-4">
+                      <Sparkles className="h-8 w-8 text-primary" />
+                    </div>
+                    <CardTitle>No posts generated yet</CardTitle>
+                    <CardDescription className="max-w-xs mt-2">
+                      Click the button above to generate 3 professional posts tailored to your profile.
+                    </CardDescription>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {socialPosts && socialPosts.length >= 3 && (
+                <p className="text-center text-xs text-muted-foreground">
+                  You have reached your monthly limit of 3 social media posts.
+                </p>
+              )}
+            </div>
           </TabsContent>
 
           <TabsContent value="profile">

@@ -1,4 +1,4 @@
-import { users, brokerProfiles, leads, leadNotes, type User, type InsertUser, type BrokerProfile, type InsertBrokerProfile, type Lead, type InsertLead, type LeadNote, type InsertLeadNote } from "@shared/schema";
+import { users, brokerProfiles, leads, leadNotes, socialPosts, type User, type InsertUser, type BrokerProfile, type InsertBrokerProfile, type Lead, type InsertLead, type LeadNote, type InsertLeadNote, type SocialPost, type InsertSocialPost } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 import session from "express-session";
