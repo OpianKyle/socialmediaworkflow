@@ -67,6 +67,17 @@ export default function Dashboard() {
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
   
+  const [profileForm, setProfileForm] = useState({
+    fullName: "",
+    bio: "",
+    experienceYears: 0,
+    contactEmail: "",
+    contactPhone: "",
+    specialties: "", // comma separated
+    serviceAreas: "", // comma separated
+    photoUrl: "",
+  });
+
   const { data: socialPosts, isLoading: isPostsLoading } = useQuery({
     queryKey: [api.leads.getSocialPosts.path],
     enabled: !!user && user.role === "broker",
