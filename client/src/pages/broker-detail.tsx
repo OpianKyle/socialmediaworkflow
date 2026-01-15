@@ -17,15 +17,58 @@ import {
   Calendar,
   ShieldCheck,
   Star,
-  Quote
+  Quote,
+  Clock
 } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { insertAppointmentSchema } from "@shared/schema";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { api } from "@shared/routes";
+import { useToast } from "@/hooks/use-toast";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function BrokerDetail() {
   const [match, params] = useRoute("/brokers/:id");
   const id = parseInt(params?.id || "0");
   const { data: broker, isLoading, error } = useBroker(id);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [leadDialogOpen, setLeadDialogOpen] = useState(false);
+  const [bookingDialogOpen, setBookingDialogOpen] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm({
+    resolver: zodResolver(insertAppointmentSchema),
+    defaultValues: {
+      brokerId: id,
+      fullName: "",
+      email: "",
+      phone: "",
+      date: new Date().toISOString().slice(0, 16),
+      notes: ""
+    }
+  });
+
+  const bookMutation = useMutation({
+    mutationFn: async (values: any) => {
+      const res = await apiRequest("POST", api.appointments.create.path, {
+        ...values,
+        date: new Date(values.date).toISOString()
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Appointment requested successfully!" });
+      setBookingDialogOpen(false);
+      form.reset();
+    },
+    onError: (err: any) => {
+      toast({ title: "Booking failed", description: err.message, variant: "destructive" });
+    }
+  });
 
   if (isLoading) {
     return (
@@ -107,30 +150,102 @@ export default function BrokerDetail() {
               </div>
 
               <div className="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
-                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <Dialog open={bookingDialogOpen} onOpenChange={setBookingDialogOpen}>
                   <DialogTrigger asChild>
                     <Button size="lg" className="h-12 px-8 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl shadow-xl shadow-primary/20 transition-all hover:-translate-y-0.5 active:translate-y-0">
                       Book Consultation
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+                  <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
-                      <DialogTitle className="text-2xl font-display font-bold">Work with {broker.fullName.split(' ')[0]}</DialogTitle>
+                      <DialogTitle className="text-2xl font-display font-bold text-center">Schedule Consultation</DialogTitle>
+                    </DialogHeader>
+                    <Form {...form}>
+                      <form onSubmit={form.handleSubmit((data) => bookMutation.mutate(data))} className="space-y-4 pt-4">
+                        <FormField
+                          control={form.control}
+                          name="fullName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Full Name</FormLabel>
+                              <FormControl><Input placeholder="Your name" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={form.control}
+                            name="email"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Email</FormLabel>
+                                <FormControl><Input placeholder="email@example.com" type="email" {...field} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="phone"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Phone</FormLabel>
+                                <FormControl><Input placeholder="Phone number" {...field} /></FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <FormField
+                          control={form.control}
+                          name="date"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Preferred Date & Time</FormLabel>
+                              <FormControl><Input type="datetime-local" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="notes"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Notes (Optional)</FormLabel>
+                              <FormControl><Textarea placeholder="What would you like to discuss?" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <Button type="submit" className="w-full h-12 rounded-xl" disabled={bookMutation.isPending}>
+                          {bookMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Calendar className="mr-2 h-4 w-4" />}
+                          Confirm Booking
+                        </Button>
+                      </form>
+                    </Form>
+                  </DialogContent>
+                </Dialog>
+
+                <Dialog open={leadDialogOpen} onOpenChange={setLeadDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="lg" className="h-12 px-8 border-white/10 text-white hover:bg-white/5 rounded-xl transition-all">
+                      Quick Inquiry
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px]">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-display font-bold">Contact {broker.fullName.split(' ')[0]}</DialogTitle>
                     </DialogHeader>
                     <div className="py-4">
-                      <p className="text-sm text-muted-foreground mb-6">
-                        Start your financial journey today. Fill out the form below and {broker.fullName} will reach out to schedule a discovery call.
-                      </p>
                       <LeadCaptureForm 
                         brokerId={broker.id} 
-                        onSuccess={() => setDialogOpen(false)} 
+                        onSuccess={() => setLeadDialogOpen(false)} 
                       />
                     </div>
                   </DialogContent>
                 </Dialog>
-                <Button variant="outline" size="lg" className="h-12 px-8 border-white/10 text-white hover:bg-white/5 rounded-xl transition-all">
-                  View Track Record
-                </Button>
               </div>
             </div>
           </div>
@@ -234,8 +349,8 @@ export default function BrokerDetail() {
                     </div>
                   </div>
 
-                  <Button className="w-full h-12 rounded-xl mt-4" variant="outline" onClick={() => setDialogOpen(true)}>
-                    Request Brochure
+                  <Button className="w-full h-12 rounded-xl mt-4" variant="outline" onClick={() => setBookingDialogOpen(true)}>
+                    Check Availability
                   </Button>
                 </div>
               </CardContent>

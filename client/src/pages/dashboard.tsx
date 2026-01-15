@@ -51,7 +51,8 @@ import {
   AlertCircle,
   Share2,
   Copy,
-  Sparkles
+  Sparkles,
+  Calendar
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
@@ -105,6 +106,22 @@ export default function Dashboard() {
     navigator.clipboard.writeText(text);
     toast({ title: "Copied to clipboard" });
   };
+
+  const { data: appointments, isLoading: isAppointmentsLoading } = useQuery({
+    queryKey: [api.appointments.list.path],
+    enabled: !!user && user.role === "broker",
+  });
+
+  const updateAppointmentStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: number, status: string }) => {
+      const res = await apiRequest("PATCH", buildUrl(api.appointments.updateStatus.path, { id }), { status });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.appointments.list.path] });
+      toast({ title: "Appointment updated" });
+    }
+  });
 
   // Redirect if not logged in
   useEffect(() => {
@@ -204,6 +221,7 @@ export default function Dashboard() {
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="leads">Leads Management</TabsTrigger>
+            <TabsTrigger value="appointments">Appointments</TabsTrigger>
             <TabsTrigger value="social">Social Media</TabsTrigger>
             <TabsTrigger value="profile">Profile Settings</TabsTrigger>
           </TabsList>
@@ -393,6 +411,72 @@ export default function Dashboard() {
                       <TableRow>
                         <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                           No leads found. Check back later!
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="appointments">
+            <Card>
+              <CardHeader>
+                <CardTitle>Broker Appointments</CardTitle>
+                <CardDescription>Manage your scheduled consultations.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Client</TableHead>
+                      <TableHead>Date & Time</TableHead>
+                      <TableHead>Contact</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {appointments?.map((apt: any) => (
+                      <TableRow key={apt.id}>
+                        <TableCell className="font-medium">{apt.fullName}</TableCell>
+                        <TableCell>{format(new Date(apt.date), 'MMM d, yyyy h:mm a')}</TableCell>
+                        <TableCell>
+                          <div className="text-xs">
+                            <p>{apt.email}</p>
+                            <p className="text-muted-foreground">{apt.phone}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={
+                            apt.status === "Pending" ? "bg-amber-50 text-amber-700 border-amber-200" :
+                            apt.status === "Confirmed" ? "bg-green-50 text-green-700 border-green-200" :
+                            apt.status === "Cancelled" ? "bg-red-50 text-red-700 border-red-200" :
+                            "bg-slate-50"
+                          }>
+                            {apt.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            {apt.status === "Pending" && (
+                              <>
+                                <Button size="sm" onClick={() => updateAppointmentStatus.mutate({ id: apt.id, status: "Confirmed" })}>Confirm</Button>
+                                <Button size="sm" variant="outline" onClick={() => updateAppointmentStatus.mutate({ id: apt.id, status: "Cancelled" })}>Cancel</Button>
+                              </>
+                            )}
+                            {apt.status === "Confirmed" && (
+                               <Button size="sm" variant="secondary" onClick={() => updateAppointmentStatus.mutate({ id: apt.id, status: "Completed" })}>Mark Completed</Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {(!appointments || appointments.length === 0) && (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                          No appointments found.
                         </TableCell>
                       </TableRow>
                     )}
