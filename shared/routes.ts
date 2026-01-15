@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertUserSchema, insertBrokerProfileSchema, insertLeadSchema, insertLeadNoteSchema, insertSocialPostSchema, brokerProfiles, leads, leadNotes, socialPosts } from './schema';
+import { insertUserSchema, insertBrokerProfileSchema, insertLeadSchema, insertLeadNoteSchema, insertSocialPostSchema, insertAppointmentSchema, brokerProfiles, leads, leadNotes, socialPosts, appointments } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -139,6 +139,33 @@ export const api = {
       path: '/api/brokers/social-posts',
       responses: {
         200: z.array(z.custom<typeof socialPosts.$inferSelect>()),
+      },
+    },
+  },
+  appointments: {
+    create: {
+      method: 'POST' as const,
+      path: '/api/appointments',
+      input: insertAppointmentSchema,
+      responses: {
+        201: z.custom<typeof appointments.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    list: {
+      method: 'GET' as const,
+      path: '/api/appointments',
+      responses: {
+        200: z.array(z.custom<typeof appointments.$inferSelect>()),
+      },
+    },
+    updateStatus: {
+      method: 'PATCH' as const,
+      path: '/api/appointments/:id/status',
+      input: z.object({ status: z.enum(["Pending", "Confirmed", "Cancelled", "Completed"]) }),
+      responses: {
+        200: z.custom<typeof appointments.$inferSelect>(),
+        404: errorSchemas.notFound,
       },
     },
   },
