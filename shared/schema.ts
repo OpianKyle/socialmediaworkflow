@@ -99,6 +99,8 @@ export const leadNotesRelations = relations(leadNotes, ({ one }) => ({
 
 // === BASE SCHEMAS ===
 
+export const insertUserSchema = createInsertSchema(users).pick({ username: true, password: true, role: true });
+
 export const appointments = pgTable("appointments", {
   id: serial("id").primaryKey(),
   brokerId: integer("broker_id").notNull().references(() => brokerProfiles.id),
