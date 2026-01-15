@@ -127,63 +127,46 @@ export default function Home() {
       <section className="py-20 bg-slate-50">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-3xl font-display font-bold text-foreground mb-6">
-                Tailored Services for Every Stage of Life
-              </h2>
-              <div className="space-y-6">
-                <div className="flex gap-4">
-                  <div className="mt-1">
-                    <Briefcase className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg">Wealth Accumulation</h3>
-                    <p className="text-muted-foreground">Strategies designed to grow your capital efficiently over time.</p>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="mt-1">
-                    <ShieldCheck className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg">Asset Protection</h3>
-                    <p className="text-muted-foreground">Safeguard your hard-earned wealth against unforeseen risks.</p>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="mt-1">
-                    <Users className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg">Legacy Planning</h3>
-                    <p className="text-muted-foreground">Ensure your wealth is passed on to future generations exactly as you intend.</p>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-8">
-                <Link href="/brokers">
-                  <Button className="group">
-                    Explore Services <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Button>
-                </Link>
-              </div>
-            </div>
-            <div className="relative">
+            <div className="order-2 md:order-1 relative">
               {/* Unsplash image with credit */}
-              {/* Handshake business */}
+              {/* Team working together */}
               <img 
-                src="https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
-                alt="Professional Agreement" 
+                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
+                alt="Our Team" 
                 className="rounded-2xl shadow-xl"
               />
-              <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-lg max-w-xs">
-                <p className="font-display font-bold text-xl text-primary mb-1">98%</p>
-                <p className="text-sm text-muted-foreground">Client satisfaction rate across our broker network.</p>
+              <div className="absolute -bottom-6 -right-6 bg-white p-6 rounded-xl shadow-lg max-w-xs">
+                <p className="font-display font-bold text-xl text-primary mb-1">10+ Years</p>
+                <p className="text-sm text-muted-foreground">Of excellence in financial matching and broker support.</p>
+              </div>
+            </div>
+            <div className="order-1 md:order-2">
+              <h2 className="text-3xl font-display font-bold text-foreground mb-6">
+                About PrimeBroker
+              </h2>
+              <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
+                Founded on the principle of transparency, PrimeBroker was created to bridge the gap between discerning clients and elite financial professionals. We believe that everyone deserves access to high-quality, un-biased financial guidance.
+              </p>
+              <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
+                Our platform uses advanced matching technology combined with a rigorous vetting process to ensure you're paired with a broker who truly understands your unique financial landscape and long-term aspirations.
+              </p>
+              <div className="grid grid-cols-2 gap-4 pt-4">
+                <div className="border-l-4 border-primary pl-4">
+                  <p className="font-bold text-2xl">500+</p>
+                  <p className="text-sm text-muted-foreground">Verified Brokers</p>
+                </div>
+                <div className="border-l-4 border-accent pl-4">
+                  <p className="font-bold text-2xl">15k+</p>
+                  <p className="text-sm text-muted-foreground">Happy Clients</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Services Grid */}
+      <section className="py-20 bg-background">
 
       {/* CTA Section */}
       <section className="py-24 bg-primary text-white text-center">
