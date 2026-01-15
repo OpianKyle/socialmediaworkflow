@@ -1,6 +1,6 @@
-import { users, brokerProfiles, leads, leadNotes, socialPosts, type User, type InsertUser, type BrokerProfile, type InsertBrokerProfile, type Lead, type InsertLead, type LeadNote, type InsertLeadNote, type SocialPost, type InsertSocialPost } from "@shared/schema";
+import { users, brokerProfiles, leads, leadNotes, socialPosts, appointments, type User, type InsertUser, type BrokerProfile, type InsertBrokerProfile, type Lead, type InsertLead, type LeadNote, type InsertLeadNote, type SocialPost, type InsertSocialPost, type Appointment, type InsertAppointment } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
@@ -29,6 +29,10 @@ export interface IStorage {
 
   createSocialPost(post: InsertSocialPost): Promise<SocialPost>;
   listSocialPosts(brokerId: number, month: number, year: number): Promise<SocialPost[]>;
+
+  createAppointment(appointment: InsertAppointment): Promise<Appointment>;
+  listAppointmentsForBroker(brokerId: number): Promise<Appointment[]>;
+  updateAppointmentStatus(id: number, status: "Pending" | "Confirmed" | "Cancelled" | "Completed"): Promise<Appointment>;
 
   sessionStore: session.Store;
 }
@@ -120,8 +124,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async listSocialPosts(brokerId: number, month: number, year: number): Promise<SocialPost[]> {
-    return await db.select().from(socialPosts).where(eq(socialPosts.brokerId, brokerId)).where(eq(socialPosts.month, month)).where(eq(socialPosts.year, year));
+    return await db.select().from(socialPosts).where(and(eq(socialPosts.brokerId, brokerId), eq(socialPosts.month, month), eq(socialPosts.year, year)));
+  }
+
+  async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
+    const [newAppointment] = await db.insert(appointments).values(appointment).returning();
+    return newAppointment;
+  }
+
+  async listAppointmentsForBroker(brokerId: number): Promise<Appointment[]> {
+    return await db.select().from(appointments).where(eq(appointments.brokerId, brokerId)).orderBy(desc(appointments.date));
+  }
+
+  async updateAppointmentStatus(id: number, status: "Pending" | "Confirmed" | "Cancelled" | "Completed"): Promise<Appointment> {
+    const [updated] = await db.update(appointments).set({ status }).where(eq(appointments.id, id)).returning();
+    return updated;
   }
 }
+
+export const storage = new DatabaseStorage();
 
 export const storage = new DatabaseStorage();

@@ -222,5 +222,34 @@ export async function registerRoutes(
     res.json(notes);
   });
 
+  // Appointments
+  app.post(api.appointments.create.path, async (req, res) => {
+    try {
+      const input = api.appointments.create.input.parse(req.body);
+      const appointment = await storage.createAppointment(input);
+      res.status(201).json(appointment);
+    } catch (err) {
+      if (err instanceof z.ZodError) res.status(400).json(err.errors);
+      else throw err;
+    }
+  });
+
+  app.get(api.appointments.list.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as any;
+    const profile = await storage.getBrokerProfile(user.id);
+    if (!profile) return res.json([]);
+    const appointments = await storage.listAppointmentsForBroker(profile.id);
+    res.json(appointments);
+  });
+
+  app.patch(api.appointments.updateStatus.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const id = Number(req.params.id);
+    const status = req.body.status;
+    const appointment = await storage.updateAppointmentStatus(id, status);
+    res.json(appointment);
+  });
+
   return httpServer;
 }

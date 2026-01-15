@@ -99,7 +99,29 @@ export const leadNotesRelations = relations(leadNotes, ({ one }) => ({
 
 // === BASE SCHEMAS ===
 
-export const insertUserSchema = createInsertSchema(users).pick({ username: true, password: true, role: true });
+export const appointments = pgTable("appointments", {
+  id: serial("id").primaryKey(),
+  brokerId: integer("broker_id").notNull().references(() => brokerProfiles.id),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  date: timestamp("date").notNull(),
+  status: text("status", { enum: ["Pending", "Confirmed", "Cancelled", "Completed"] }).default("Pending").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const appointmentsRelations = relations(appointments, ({ one }) => ({
+  broker: one(brokerProfiles, {
+    fields: [appointments.brokerId],
+    references: [brokerProfiles.id],
+  }),
+}));
+
+export const insertAppointmentSchema = createInsertSchema(appointments).omit({ id: true, status: true, createdAt: true });
+
+export type Appointment = typeof appointments.$inferSelect;
+export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 export const insertBrokerProfileSchema = createInsertSchema(brokerProfiles).omit({ id: true, userId: true, createdAt: true, isVerified: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, status: true, createdAt: true });
 export const insertLeadNoteSchema = createInsertSchema(leadNotes).omit({ id: true, createdAt: true });
