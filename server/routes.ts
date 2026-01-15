@@ -6,6 +6,7 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { scrypt, randomBytes } from "crypto";
 import { promisify } from "util";
+import { insertAppointmentSchema } from "@shared/schema";
 
 const scryptAsync = promisify(scrypt);
 
