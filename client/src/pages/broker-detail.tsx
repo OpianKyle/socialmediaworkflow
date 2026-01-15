@@ -14,7 +14,10 @@ import {
   Mail, 
   Phone, 
   Award,
-  Calendar
+  Calendar,
+  ShieldCheck,
+  Star,
+  Quote
 } from "lucide-react";
 import { useState } from "react";
 
@@ -47,130 +50,196 @@ export default function BrokerDetail() {
 
   return (
     <Layout>
-      <div className="bg-slate-900 text-white pb-24 pt-12">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row gap-8 items-start">
-            <div className="h-32 w-32 md:h-40 md:w-40 rounded-xl border-4 border-white/20 overflow-hidden shrink-0 bg-slate-800">
-              {broker.photoUrl ? (
-                <img src={broker.photoUrl} alt={broker.fullName} className="h-full w-full object-cover" />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center text-4xl font-bold text-slate-500">
-                  {broker.fullName.charAt(0)}
+      <div className="relative overflow-hidden bg-slate-950 pb-32 pt-20">
+        {/* Decorative background elements */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[120px]" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent/5 rounded-full blur-[120px]" />
+        </div>
+
+        <div className="container relative z-10 mx-auto px-4">
+          <div className="flex flex-col lg:flex-row gap-12 items-center lg:items-start text-center lg:text-left">
+            <div className="relative group shrink-0">
+              <div className="absolute -inset-1 bg-gradient-to-tr from-primary to-accent rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-500" />
+              <div className="relative h-40 w-40 md:h-48 md:w-48 rounded-2xl border border-white/10 overflow-hidden bg-slate-900 shadow-2xl">
+                {broker.photoUrl ? (
+                  <img src={broker.photoUrl} alt={broker.fullName} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                ) : (
+                  <div className="h-full w-full flex items-center justify-center text-5xl font-bold text-slate-700">
+                    {broker.fullName.charAt(0)}
+                  </div>
+                )}
+              </div>
+              {broker.isVerified && (
+                <div className="absolute -bottom-3 -right-3 bg-emerald-500 text-white p-2 rounded-xl shadow-lg border-4 border-slate-950">
+                  <CheckCircle className="w-5 h-5" />
                 </div>
               )}
             </div>
             
-            <div className="flex-1 space-y-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl md:text-4xl font-display font-bold">{broker.fullName}</h1>
-                {broker.isVerified && (
-                  <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-none">
-                    <CheckCircle className="w-3 h-3 mr-1" /> Verified Broker
-                  </Badge>
-                )}
+            <div className="flex-1 space-y-6">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                  <h1 className="text-4xl md:text-5xl font-display font-bold text-white tracking-tight">{broker.fullName}</h1>
+                </div>
+                <p className="text-xl text-primary font-medium">Professional Financial Advisor</p>
               </div>
               
-              <div className="flex flex-wrap gap-6 text-slate-300 text-sm">
-                <div className="flex items-center">
-                  <Briefcase className="w-4 h-4 mr-2 opacity-70" />
-                  {broker.experienceYears} Years Experience
+              <div className="flex flex-wrap justify-center lg:justify-start gap-y-4 gap-x-8 text-slate-400">
+                <div className="flex items-center group">
+                  <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center mr-3 group-hover:bg-primary/20 transition-colors">
+                    <Briefcase className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="text-sm font-medium">{broker.experienceYears} Years Experience</span>
                 </div>
-                <div className="flex items-center">
-                  <MapPin className="w-4 h-4 mr-2 opacity-70" />
-                  {broker.serviceAreas?.join(", ") || "Remote"}
+                <div className="flex items-center group">
+                  <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center mr-3 group-hover:bg-primary/20 transition-colors">
+                    <MapPin className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="text-sm font-medium">{broker.serviceAreas?.join(", ") || "Remote"}</span>
                 </div>
-                <div className="flex items-center">
-                  <Mail className="w-4 h-4 mr-2 opacity-70" />
-                  {broker.contactEmail}
+                <div className="flex items-center group">
+                  <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center mr-3 group-hover:bg-primary/20 transition-colors">
+                    <Mail className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="text-sm font-medium">{broker.contactEmail}</span>
                 </div>
               </div>
-            </div>
 
-            <div className="w-full md:w-auto mt-4 md:mt-0">
-              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button size="lg" className="w-full md:w-auto bg-primary text-white hover:bg-primary/90 text-lg py-6 shadow-lg shadow-primary/25">
-                    Contact Broker
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle>Contact {broker.fullName}</DialogTitle>
-                  </DialogHeader>
-                  <div className="py-4">
-                    <p className="text-sm text-muted-foreground mb-6">
-                      Fill out the form below to request a consultation. {broker.fullName} typically responds within 24 hours.
-                    </p>
-                    <LeadCaptureForm 
-                      brokerId={broker.id} 
-                      onSuccess={() => setDialogOpen(false)} 
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
+              <div className="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
+                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button size="lg" className="h-12 px-8 bg-primary hover:bg-primary/90 text-white font-semibold rounded-xl shadow-xl shadow-primary/20 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                      Book Consultation
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle className="text-2xl font-display font-bold">Work with {broker.fullName.split(' ')[0]}</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4">
+                      <p className="text-sm text-muted-foreground mb-6">
+                        Start your financial journey today. Fill out the form below and {broker.fullName} will reach out to schedule a discovery call.
+                      </p>
+                      <LeadCaptureForm 
+                        brokerId={broker.id} 
+                        onSuccess={() => setDialogOpen(false)} 
+                      />
+                    </div>
+                  </DialogContent>
+                </Dialog>
+                <Button variant="outline" size="lg" className="h-12 px-8 border-white/10 text-white hover:bg-white/5 rounded-xl transition-all">
+                  View Track Record
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 -mt-16 pb-20">
-        <div className="grid md:grid-cols-3 gap-8">
+      <div className="container mx-auto px-4 -mt-20 pb-24 relative z-20">
+        <div className="grid lg:grid-cols-12 gap-8">
           {/* Main Info */}
-          <div className="md:col-span-2 space-y-8">
-            <Card className="shadow-lg border-none">
-              <CardContent className="p-8">
-                <h2 className="text-2xl font-bold font-display mb-4 text-foreground">About</h2>
-                <div className="prose prose-slate text-muted-foreground">
-                  <p className="leading-relaxed whitespace-pre-wrap">{broker.bio}</p>
+          <div className="lg:col-span-8 space-y-8">
+            <Card className="shadow-2xl border-white/5 bg-background/95 backdrop-blur-sm overflow-hidden">
+              <div className="h-1 bg-gradient-to-r from-primary via-accent to-primary opacity-50" />
+              <CardContent className="p-8 md:p-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <Award className="w-5 h-5 text-primary" />
+                  </div>
+                  <h2 className="text-2xl font-bold font-display tracking-tight">Professional Profile</h2>
+                </div>
+                <div className="prose prose-slate max-w-none text-muted-foreground">
+                  <p className="leading-relaxed text-lg whitespace-pre-wrap">{broker.bio}</p>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="shadow-lg border-none">
-              <CardContent className="p-8">
-                <h2 className="text-2xl font-bold font-display mb-6 text-foreground">Specialties</h2>
-                <div className="flex flex-wrap gap-3">
-                  {broker.specialties?.map((spec, i) => (
-                    <div key={i} className="flex items-center bg-slate-50 px-4 py-2 rounded-lg border border-slate-100">
-                      <Award className="w-4 h-4 mr-2 text-primary" />
-                      <span className="text-sm font-medium text-foreground">{spec}</span>
+            <div className="grid md:grid-cols-2 gap-8">
+              <Card className="shadow-xl border-white/5 bg-background/95 backdrop-blur-sm">
+                <CardContent className="p-8">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center">
+                      <CheckCircle className="w-5 h-5 text-accent" />
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                    <h2 className="text-xl font-bold font-display tracking-tight">Core Expertise</h2>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {broker.specialties?.map((spec, i) => (
+                      <Badge key={i} variant="secondary" className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-medium border-none">
+                        {spec}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-xl border-white/5 bg-background/95 backdrop-blur-sm">
+                <CardContent className="p-8">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                      <MapPin className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <h2 className="text-xl font-bold font-display tracking-tight">Regions Served</h2>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {broker.serviceAreas?.map((area, i) => (
+                      <Badge key={i} variant="outline" className="px-4 py-2 rounded-lg text-sm border-slate-200 dark:border-slate-700">
+                        {area}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
-            <Card className="shadow-md border-slate-100">
-              <CardContent className="p-6">
-                <h3 className="font-bold text-lg mb-4">Availability</h3>
-                <div className="space-y-4">
-                  <div className="flex items-start">
-                    <Calendar className="w-5 h-5 mr-3 text-muted-foreground mt-0.5" />
+          <div className="lg:col-span-4 space-y-6">
+            <Card className="shadow-xl border-white/5 bg-background/95 backdrop-blur-sm sticky top-24">
+              <CardContent className="p-8">
+                <h3 className="font-bold text-xl font-display mb-6 tracking-tight">Contact Information</h3>
+                <div className="space-y-6">
+                  <div className="flex items-start group">
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center mr-4 group-hover:bg-primary/10 transition-colors">
+                      <Calendar className="w-5 h-5 text-slate-400 group-hover:text-primary transition-colors" />
+                    </div>
                     <div>
-                      <p className="text-sm font-medium">Accepting New Clients</p>
-                      <p className="text-xs text-muted-foreground mt-1">Usually responds in 24h</p>
+                      <p className="text-sm font-bold">Consultation Hours</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">Mon - Fri: 9am - 5pm</p>
                     </div>
                   </div>
-                  <div className="flex items-start">
-                    <Phone className="w-5 h-5 mr-3 text-muted-foreground mt-0.5" />
+                  
+                  <div className="flex items-start group">
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center mr-4 group-hover:bg-primary/10 transition-colors">
+                      <Phone className="w-5 h-5 text-slate-400 group-hover:text-primary transition-colors" />
+                    </div>
                     <div>
-                      <p className="text-sm font-medium">{broker.contactPhone}</p>
-                      <p className="text-xs text-muted-foreground mt-1">Business Hours: 9am - 5pm</p>
+                      <p className="text-sm font-bold">Direct Line</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">{broker.contactPhone}</p>
                     </div>
                   </div>
+
+                  <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
+                    <div className="bg-primary/5 rounded-2xl p-6 border border-primary/10 relative overflow-hidden group">
+                      <div className="absolute -right-4 -bottom-4 w-16 h-16 bg-primary/10 rounded-full blur-xl group-hover:scale-150 transition-transform duration-500" />
+                      <h3 className="font-bold text-primary mb-2 flex items-center">
+                        <Award className="w-4 h-4 mr-2" />
+                        Broker Insight
+                      </h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        Top-tier brokers can help optimize your tax strategy, potentially saving high-net-worth clients up to 15% in annual tax liabilities.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Button className="w-full h-12 rounded-xl mt-4" variant="outline" onClick={() => setDialogOpen(true)}>
+                    Request Brochure
+                  </Button>
                 </div>
               </CardContent>
             </Card>
-            
-            <div className="bg-primary/5 rounded-xl p-6 border border-primary/10">
-              <h3 className="font-bold text-primary mb-2">Did you know?</h3>
-              <p className="text-sm text-muted-foreground">
-                Working with a verified broker can improve your long-term investment returns by up to 3% annually compared to self-managed portfolios.
-              </p>
-            </div>
           </div>
         </div>
       </div>
