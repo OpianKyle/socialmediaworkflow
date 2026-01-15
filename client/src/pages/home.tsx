@@ -167,6 +167,65 @@ export default function Home() {
 
       {/* Services Grid */}
       <section className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-3xl font-display font-bold text-foreground mb-6">
+                Tailored Services for Every Stage of Life
+              </h2>
+              <div className="space-y-6">
+                <div className="flex gap-4">
+                  <div className="mt-1">
+                    <Briefcase className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg">Wealth Accumulation</h3>
+                    <p className="text-muted-foreground">Strategies designed to grow your capital efficiently over time.</p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <div className="mt-1">
+                    <ShieldCheck className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg">Asset Protection</h3>
+                    <p className="text-muted-foreground">Safeguard your hard-earned wealth against unforeseen risks.</p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <div className="mt-1">
+                    <Users className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg">Legacy Planning</h3>
+                    <p className="text-muted-foreground">Ensure your wealth is passed on to future generations exactly as you intend.</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-8">
+                <Link href="/brokers">
+                  <Button className="group">
+                    Explore Services <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Button>
+                </Link>
+              </div>
+            </div>
+            <div className="relative">
+              {/* Unsplash image with credit */}
+              {/* Handshake business */}
+              <img 
+                src="https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
+                alt="Professional Agreement" 
+                className="rounded-2xl shadow-xl"
+              />
+              <div className="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-lg max-w-xs">
+                <p className="font-display font-bold text-xl text-primary mb-1">98%</p>
+                <p className="text-sm text-muted-foreground">Client satisfaction rate across our broker network.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* CTA Section */}
       <section className="py-24 bg-primary text-white text-center">
