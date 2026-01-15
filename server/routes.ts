@@ -225,12 +225,15 @@ export async function registerRoutes(
   // Appointments
   app.post(api.appointments.create.path, async (req, res) => {
     try {
-      const input = api.appointments.create.input.parse(req.body);
+      const input = insertAppointmentSchema.parse(req.body);
       const appointment = await storage.createAppointment(input);
       res.status(201).json(appointment);
     } catch (err) {
       if (err instanceof z.ZodError) res.status(400).json(err.errors);
-      else throw err;
+      else {
+        console.error("Appointment creation error:", err);
+        res.status(500).json({ message: "Internal server error" });
+      }
     }
   });
 

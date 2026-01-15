@@ -104,7 +104,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(leads).where(eq(leads.brokerId, brokerId)).orderBy(desc(leads.createdAt));
   }
 
-  async updateLeadStatus(id: number, status: string): Promise<Lead> {
+  async updateLeadStatus(id: number, status: "New" | "Contacted" | "In Progress" | "Converted" | "Lost"): Promise<Lead> {
     const [updated] = await db.update(leads).set({ status }).where(eq(leads.id, id)).returning();
     return updated;
   }

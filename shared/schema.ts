@@ -120,7 +120,9 @@ export const appointmentsRelations = relations(appointments, ({ one }) => ({
   }),
 }));
 
-export const insertAppointmentSchema = createInsertSchema(appointments).omit({ id: true, status: true, createdAt: true });
+export const insertAppointmentSchema = createInsertSchema(appointments, {
+  date: z.string().transform((str) => new Date(str)),
+}).omit({ id: true, status: true, createdAt: true });
 
 export type Appointment = typeof appointments.$inferSelect;
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;

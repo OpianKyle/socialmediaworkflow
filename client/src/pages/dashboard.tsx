@@ -107,7 +107,7 @@ export default function Dashboard() {
     toast({ title: "Copied to clipboard" });
   };
 
-  const { data: appointments, isLoading: isAppointmentsLoading } = useQuery({
+  const { data: appointments, isLoading: isAppointmentsLoading } = useQuery<any[]>({
     queryKey: [api.appointments.list.path],
     enabled: !!user && user.role === "broker",
   });
