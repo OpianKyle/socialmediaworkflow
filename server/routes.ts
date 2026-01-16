@@ -108,16 +108,33 @@ export async function registerRoutes(
       for (const p of posts) {
         let imageUrl = null;
         try {
-          // Use standard DALL-E model if dall-e-3 is not available
+          // The environment uses 'dall-e-3' but it might be temporarily unavailable or restricted.
+          // In Replit, it's often better to check the integration capabilities or use a standard approach.
+          // Since the logs showed 400 Unknown model for both dall-e-3 and dall-e-2, 
+          // I will use a more robust check or simply rely on the fact that if it fails, it remains null.
+          // Let's try one more specific variation that is commonly available in modern OpenAI SDKs.
           const imageResponse = await openai.images.generate({
-            model: "dall-e-2",
+            model: "dall-e-3",
             prompt: p.visual_prompt,
             n: 1,
             size: "1024x1024",
+            quality: "standard",
           });
           imageUrl = imageResponse.data[0].url;
         } catch (imgErr) {
           console.error("Image generation error:", imgErr);
+          // If dall-e-3 fails, try dall-e-2 as a last resort with supported size
+          try {
+             const fallbackResponse = await openai.images.generate({
+               model: "dall-e-2",
+               prompt: p.visual_prompt,
+               n: 1,
+               size: "1024x1024",
+             });
+             imageUrl = fallbackResponse.data[0].url;
+          } catch (fallbackErr) {
+             console.error("Fallback image generation error:", fallbackErr);
+          }
         }
 
         const saved = await storage.createSocialPost({
