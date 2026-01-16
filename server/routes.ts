@@ -83,11 +83,19 @@ export async function registerRoutes(
         messages: [
           {
             role: "system",
-            content: "You are a professional social media manager for financial brokers. Generate 3 engaging social media posts (one for LinkedIn, one for Facebook, one for Instagram) based on the broker's profile. For each post, also include a 'visual_prompt' which is a highly descriptive prompt for an AI image generator to create a professional image that matches the post's content. Return a JSON object with a 'posts' array, where each object has 'platform', 'content', and 'visual_prompt' fields.",
+            content: `You are a professional social media manager for financial brokers. 
+            Generate 3 highly personalized and unique social media posts (one for LinkedIn, one for Facebook, one for Instagram) strictly based on the broker's specific profile, unique bio, and specialized expertise. 
+            Avoid generic financial advice; instead, highlight their specific service areas, years of experience, and personal professional philosophy mentioned in their bio.
+            For each post, also include a 'visual_prompt' which is a highly descriptive prompt for an AI image generator to create a professional image that matches the post's unique content. 
+            Return a JSON object with a 'posts' array, where each object has 'platform', 'content', and 'visual_prompt' fields.`,
           },
           {
             role: "user",
-            content: `Broker Name: ${profile.fullName}\nSpecialties: ${profile.specialties?.join(", ")}\nBio: ${profile.bio}`,
+            content: `Broker Name: ${profile.fullName}
+            Specialties: ${profile.specialties?.join(", ")}
+            Experience: ${profile.experienceYears} years
+            Service Areas: ${profile.serviceAreas?.join(", ")}
+            Bio: ${profile.bio}`,
           },
         ],
         response_format: { type: "json_object" },
