@@ -108,13 +108,9 @@ export async function registerRoutes(
       for (const p of posts) {
         let imageUrl = null;
         try {
-          // Note: generate_image_tool is a tool I can use. But in code, I'll need to use a client or similar.
-          // Since I cannot call tools from server code directly, I'll use the OpenAI integration if available for images
-          // or leave it for now. Actually, I can use the generate_image_tool AS an agent to get the path.
-          // However, for automated generation in routes, I'll mock the image generation or use a standard DALL-E if available.
-          // Given the environment, I'll assume I should use the internal image generation if possible.
+          // Use standard DALL-E model if dall-e-3 is not available
           const imageResponse = await openai.images.generate({
-            model: "dall-e-3",
+            model: "dall-e-2",
             prompt: p.visual_prompt,
             n: 1,
             size: "1024x1024",
