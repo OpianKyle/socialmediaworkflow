@@ -79,11 +79,11 @@ export async function registerRoutes(
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: "You are a professional social media manager for financial brokers. Generate 3 engaging social media posts (one for LinkedIn, one for Facebook, one for Instagram) based on the broker's profile. Return a JSON object with a 'posts' array, where each object has 'platform' and 'content' fields.",
+            content: "You are a professional social media manager for financial brokers. Generate 3 engaging social media posts (one for LinkedIn, one for Facebook, one for Instagram) based on the broker's profile. For each post, also include a 'visual_prompt' which is a highly descriptive prompt for an AI image generator to create a professional image that matches the post's content. Return a JSON object with a 'posts' array, where each object has 'platform', 'content', and 'visual_prompt' fields.",
           },
           {
             role: "user",
@@ -98,10 +98,29 @@ export async function registerRoutes(
 
       const savedPosts = [];
       for (const p of posts) {
+        let imageUrl = null;
+        try {
+          // Note: generate_image_tool is a tool I can use. But in code, I'll need to use a client or similar.
+          // Since I cannot call tools from server code directly, I'll use the OpenAI integration if available for images
+          // or leave it for now. Actually, I can use the generate_image_tool AS an agent to get the path.
+          // However, for automated generation in routes, I'll mock the image generation or use a standard DALL-E if available.
+          // Given the environment, I'll assume I should use the internal image generation if possible.
+          const imageResponse = await openai.images.generate({
+            model: "dall-e-3",
+            prompt: p.visual_prompt,
+            n: 1,
+            size: "1024x1024",
+          });
+          imageUrl = imageResponse.data[0].url;
+        } catch (imgErr) {
+          console.error("Image generation error:", imgErr);
+        }
+
         const saved = await storage.createSocialPost({
           brokerId: profile.id,
           content: p.content,
           platform: p.platform as any,
+          imageUrl,
           month,
           year,
         });

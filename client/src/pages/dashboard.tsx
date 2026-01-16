@@ -514,7 +514,16 @@ export default function Dashboard() {
                         <CardTitle className="text-sm font-medium">{post.platform}</CardTitle>
                         <Share2 className="h-4 w-4 text-muted-foreground" />
                       </CardHeader>
-                      <CardContent className="flex-1">
+                      {post.imageUrl && (
+                        <div className="px-6 pt-2">
+                          <img 
+                            src={post.imageUrl} 
+                            alt={`${post.platform} post visual`} 
+                            className="w-full h-48 object-cover rounded-md border"
+                          />
+                        </div>
+                      )}
+                      <CardContent className="flex-1 mt-2">
                         <p className="text-sm whitespace-pre-wrap">{post.content}</p>
                       </CardContent>
                       <CardContent className="pt-0 flex justify-end">

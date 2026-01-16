@@ -45,6 +45,7 @@ export const socialPosts = pgTable("social_posts", {
   id: serial("id").primaryKey(),
   brokerId: integer("broker_id").notNull().references(() => brokerProfiles.id),
   content: text("content").notNull(),
+  imageUrl: text("image_url"),
   month: integer("month").notNull(), // 1-12
   year: integer("year").notNull(),
   platform: text("platform", { enum: ["LinkedIn", "Facebook", "Instagram", "X"] }).notNull(),
