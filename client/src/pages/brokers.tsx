@@ -91,7 +91,7 @@ export default function BrokersPage() {
                         <MapPin className="h-3 w-3 mr-1" />
                         {broker.serviceAreas?.[0] || "Remote"}
                       </div>
-                      <Link href={`/brokers/${broker.id}`}>
+                      <Link href={`/broker/${broker.slug || broker.id}`}>
                         <Button size="sm" className="group-hover:bg-primary">
                           View Profile
                         </Button>

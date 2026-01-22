@@ -580,6 +580,18 @@ export default function Dashboard() {
                       />
                     </div>
                     <div className="space-y-2">
+                      <Label htmlFor="slug">Personalized URL Slug</Label>
+                      <Input 
+                        id="slug" 
+                        value={profileForm.slug} 
+                        onChange={(e) => setProfileForm({ ...profileForm, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
+                        placeholder="your-name"
+                      />
+                      <p className="text-[10px] text-muted-foreground">
+                        Link: /broker/{profileForm.slug || 'your-slug'}
+                      </p>
+                    </div>
+                    <div className="space-y-2">
                       <Label htmlFor="years">Years Experience</Label>
                       <Input 
                         id="years" 
