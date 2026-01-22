@@ -77,6 +77,11 @@ export class DatabaseStorage implements IStorage {
     return newProfile;
   }
 
+  async getBrokerProfileBySlug(slug: string): Promise<BrokerProfile | undefined> {
+    const [profile] = await db.select().from(brokerProfiles).where(eq(brokerProfiles.slug, slug));
+    return profile;
+  }
+
   async updateBrokerProfile(id: number, updates: Partial<InsertBrokerProfile>): Promise<BrokerProfile> {
     const [updated] = await db.update(brokerProfiles).set(updates).where(eq(brokerProfiles.id, id)).returning();
     return updated;

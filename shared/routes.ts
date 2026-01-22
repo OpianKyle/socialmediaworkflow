@@ -77,7 +77,7 @@ export const api = {
     updateProfile: {
       method: 'PUT' as const,
       path: '/api/brokers/profile/:id',
-      input: insertBrokerProfileSchema.partial(),
+      input: insertBrokerProfileSchema.partial().extend({ slug: z.string().optional() }),
       responses: {
         200: z.custom<typeof brokerProfiles.$inferSelect>(),
         404: errorSchemas.notFound,

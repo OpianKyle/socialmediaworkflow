@@ -173,7 +173,13 @@ export async function registerRoutes(
   });
 
   app.get(api.brokers.get.path, async (req, res) => {
-    const profile = await storage.getBrokerProfileById(Number(req.params.id));
+    const { id } = req.params;
+    let profile;
+    if (isNaN(Number(id))) {
+      profile = await storage.getBrokerProfileBySlug(id);
+    } else {
+      profile = await storage.getBrokerProfileById(Number(id));
+    }
     if (!profile) return res.status(404).json({ message: "Broker not found" });
     res.json(profile);
   });

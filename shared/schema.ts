@@ -17,6 +17,7 @@ export const brokerProfiles = pgTable("broker_profiles", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
   fullName: text("full_name").notNull(),
+  slug: text("slug").unique(),
   bio: text("bio").notNull(),
   specialties: text("specialties").array(),
   experienceYears: integer("experience_years").notNull(),
@@ -127,7 +128,9 @@ export const insertAppointmentSchema = createInsertSchema(appointments, {
 
 export type Appointment = typeof appointments.$inferSelect;
 export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
-export const insertBrokerProfileSchema = createInsertSchema(brokerProfiles).omit({ id: true, userId: true, createdAt: true, isVerified: true });
+export const insertBrokerProfileSchema = createInsertSchema(brokerProfiles, {
+  slug: z.string().min(3).max(50).regex(/^[a-z0-9-]+$/, "Slug must only contain lowercase letters, numbers, and hyphens"),
+}).omit({ id: true, userId: true, createdAt: true, isVerified: true });
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, status: true, createdAt: true });
 export const insertLeadNoteSchema = createInsertSchema(leadNotes).omit({ id: true, createdAt: true });
 export const insertSocialPostSchema = createInsertSchema(socialPosts).omit({ id: true, createdAt: true });

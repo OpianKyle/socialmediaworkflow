@@ -70,6 +70,7 @@ export default function Dashboard() {
   
   const [profileForm, setProfileForm] = useState({
     fullName: "",
+    slug: "",
     bio: "",
     experienceYears: 0,
     contactEmail: "",
@@ -138,6 +139,7 @@ export default function Dashboard() {
     if (myProfile) {
       setProfileForm({
         fullName: myProfile.fullName,
+        slug: myProfile.slug || "",
         bio: myProfile.bio,
         experienceYears: myProfile.experienceYears,
         contactEmail: myProfile.contactEmail,
