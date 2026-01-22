@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import BrokersPage from "@/pages/brokers";
-import BrokerDetail from "@/pages/broker-detail";
+import BrokerLanding from "@/pages/broker-landing";
 import AuthPage from "@/pages/auth";
 import Dashboard from "@/pages/dashboard";
 
@@ -15,7 +15,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/brokers" component={BrokersPage} />
-      <Route path="/broker/:id" component={BrokerDetail} />
+      <Route path="/broker/:id" component={BrokerLanding} />
       <Route path="/login" component={AuthPage} />
       <Route path="/register" component={AuthPage} />
       <Route path="/dashboard" component={Dashboard} />
