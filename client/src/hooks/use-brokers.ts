@@ -21,7 +21,7 @@ export function useBroker(id: string | number) {
       if (!res.ok) throw new Error("Failed to fetch broker");
       return api.brokers.get.responses[200].parse(await res.json());
     },
-    enabled: !!id,
+    enabled: !!id && id !== "0",
   });
 }
 

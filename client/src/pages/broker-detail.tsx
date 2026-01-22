@@ -56,6 +56,7 @@ export default function BrokerDetail() {
     mutationFn: async (values: any) => {
       const res = await apiRequest("POST", api.appointments.create.path, {
         ...values,
+        brokerId: broker.id,
         date: new Date(values.date)
       });
       return res.json();

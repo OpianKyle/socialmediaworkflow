@@ -665,12 +665,25 @@ export default function Dashboard() {
                   </div>
                 </CardContent>
                 <CardContent className="pt-0 flex justify-end">
-                  <Button type="submit" disabled={createProfile.isPending || updateProfile.isPending}>
-                    {(createProfile.isPending || updateProfile.isPending) && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    )}
-                    Save Profile
-                  </Button>
+                      <div className="flex gap-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => window.open(`/broker/${myProfile?.slug || myProfile?.id}`, '_blank')}
+                        >
+                          <Share2 className="h-4 w-4 mr-2" />
+                          View Public Profile
+                        </Button>
+                        <Button 
+                          type="submit" 
+                          disabled={createProfile.isPending || updateProfile.isPending}
+                        >
+                          {(createProfile.isPending || updateProfile.isPending) && (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          )}
+                          Save Profile
+                        </Button>
+                      </div>
                 </CardContent>
               </form>
             </Card>
