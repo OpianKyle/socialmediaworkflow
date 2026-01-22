@@ -12,11 +12,11 @@ export function useBrokers() {
   });
 }
 
-export function useBroker(id: number) {
+export function useBroker(id: string | number) {
   return useQuery({
     queryKey: [api.brokers.get.path, id],
     queryFn: async () => {
-      const url = buildUrl(api.brokers.get.path, { id });
+      const url = buildUrl(api.brokers.get.path, { id: id.toString() });
       const res = await fetch(url);
       if (!res.ok) throw new Error("Failed to fetch broker");
       return api.brokers.get.responses[200].parse(await res.json());

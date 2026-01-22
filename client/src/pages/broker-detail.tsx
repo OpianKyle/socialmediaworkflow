@@ -33,9 +33,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function BrokerDetail() {
-  const [match, params] = useRoute("/brokers/:id");
-  const id = parseInt(params?.id || "0");
-  const { data: broker, isLoading, error } = useBroker(id);
+  const [match, params] = useRoute("/broker/:id");
+  const idStr = params?.id || "0";
+  const { data: broker, isLoading, error } = useBroker(idStr);
   const [leadDialogOpen, setLeadDialogOpen] = useState(false);
   const [bookingDialogOpen, setBookingDialogOpen] = useState(false);
   const { toast } = useToast();
@@ -43,7 +43,7 @@ export default function BrokerDetail() {
   const form = useForm({
     resolver: zodResolver(insertAppointmentSchema),
     defaultValues: {
-      brokerId: id,
+      brokerId: broker?.id || 0,
       fullName: "",
       email: "",
       phone: "",
