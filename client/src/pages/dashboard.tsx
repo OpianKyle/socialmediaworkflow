@@ -59,7 +59,8 @@ import {
   Facebook,
   Instagram,
   Twitter,
-  ExternalLink
+  ExternalLink,
+  ShieldCheck
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
