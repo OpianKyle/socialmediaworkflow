@@ -211,12 +211,15 @@ export async function registerRoutes(
     }
 
     try {
-      const input = api.brokers.updateProfile.input.parse(req.body);
+      const input = updateBrokerProfileSchema.parse(req.body);
       const updated = await storage.updateBrokerProfile(profileId, input);
       res.json(updated);
     } catch (err) {
       if (err instanceof z.ZodError) res.status(400).json(err.errors);
-      else throw err;
+      else {
+        console.error("Profile update error:", err);
+        res.status(500).json({ message: "Internal server error" });
+      }
     }
   });
 

@@ -19,7 +19,11 @@ import {
   ShieldCheck,
   PieChart,
   ArrowRight,
-  Phone
+  Phone,
+  Linkedin,
+  Facebook,
+  Instagram,
+  Twitter
 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -110,10 +114,10 @@ export default function BrokerLanding() {
                 Verified Financial Expert: {broker.fullName}
               </div>
               <h1 className="text-5xl md:text-7xl font-display font-bold text-white leading-[1.1] tracking-tight">
-                Secure Your <span className="text-primary">Financial</span> Future
+                {broker.landingHeroTitle || "Secure Your Financial Future"}
               </h1>
               <p className="text-xl text-slate-400 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                {broker.bio.split('.')[0]}. Partner with {broker.fullName.split(' ')[0]} to navigate complex markets with confidence and clarity.
+                {broker.landingHeroSubtitle || `${broker.bio.split('.')[0]}. Partner with ${broker.fullName.split(' ')[0]} to navigate complex markets with confidence and clarity.`}
               </p>
               <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 pt-4">
                 <Dialog open={bookingDialogOpen} onOpenChange={setBookingDialogOpen}>
@@ -226,19 +230,19 @@ export default function BrokerLanding() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
               <p className="text-3xl font-bold text-white mb-1">{broker.experienceYears}+</p>
-              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">Years Experience</p>
+              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">{broker.landingStatsExperienceLabel || "Years Experience"}</p>
             </div>
             <div>
               <p className="text-3xl font-bold text-white mb-1">{broker.specialties?.length || 0}</p>
-              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">Specialized Areas</p>
+              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">{broker.landingStatsSpecialtiesLabel || "Specialized Areas"}</p>
             </div>
             <div>
               <p className="text-3xl font-bold text-white mb-1">24/7</p>
-              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">Priority Support</p>
+              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">{broker.landingStatsSupportLabel || "Priority Support"}</p>
             </div>
             <div>
               <p className="text-3xl font-bold text-white mb-1">100%</p>
-              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">Client Privacy</p>
+              <p className="text-xs text-slate-500 uppercase tracking-widest font-semibold">{broker.landingStatsPrivacyLabel || "Client Privacy"}</p>
             </div>
           </div>
         </div>
@@ -359,6 +363,31 @@ export default function BrokerLanding() {
               <span>{broker.serviceAreas?.join(', ')}</span>
             </div>
           </div>
+
+          {(broker.socialLinkedIn || broker.socialFacebook || broker.socialInstagram || broker.socialX) && (
+            <div className="mt-12 flex justify-center gap-6">
+              {broker.socialLinkedIn && (
+                <a href={broker.socialLinkedIn} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-slate-100 dark:bg-slate-900 hover:text-primary transition-colors">
+                  <Linkedin className="w-6 h-6" />
+                </a>
+              )}
+              {broker.socialFacebook && (
+                <a href={broker.socialFacebook} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-slate-100 dark:bg-slate-900 hover:text-primary transition-colors">
+                  <Facebook className="w-6 h-6" />
+                </a>
+              )}
+              {broker.socialInstagram && (
+                <a href={broker.socialInstagram} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-slate-100 dark:bg-slate-900 hover:text-primary transition-colors">
+                  <Instagram className="w-6 h-6" />
+                </a>
+              )}
+              {broker.socialX && (
+                <a href={broker.socialX} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-slate-100 dark:bg-slate-900 hover:text-primary transition-colors">
+                  <Twitter className="w-6 h-6" />
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </Layout>

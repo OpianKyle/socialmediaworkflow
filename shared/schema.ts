@@ -26,6 +26,18 @@ export const brokerProfiles = pgTable("broker_profiles", {
   contactPhone: text("contact_phone").notNull(),
   photoUrl: text("photo_url"),
   isVerified: boolean("is_verified").default(false),
+  // Landing Page Customization
+  landingHeroTitle: text("landing_hero_title"),
+  landingHeroSubtitle: text("landing_hero_subtitle"),
+  landingStatsExperienceLabel: text("landing_stats_experience_label"),
+  landingStatsSpecialtiesLabel: text("landing_stats_specialties_label"),
+  landingStatsSupportLabel: text("landing_stats_support_label"),
+  landingStatsPrivacyLabel: text("landing_stats_privacy_label"),
+  // Social Media Links
+  socialLinkedIn: text("social_linkedin"),
+  socialFacebook: text("social_facebook"),
+  socialInstagram: text("social_instagram"),
+  socialX: text("social_x"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -131,6 +143,8 @@ export type InsertAppointment = z.infer<typeof insertAppointmentSchema>;
 export const insertBrokerProfileSchema = createInsertSchema(brokerProfiles, {
   slug: z.string().min(3).max(50).regex(/^[a-z0-9-]+$/, "Slug must only contain lowercase letters, numbers, and hyphens"),
 }).omit({ id: true, userId: true, createdAt: true, isVerified: true });
+
+export const updateBrokerProfileSchema = insertBrokerProfileSchema.partial();
 export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, status: true, createdAt: true });
 export const insertLeadNoteSchema = createInsertSchema(leadNotes).omit({ id: true, createdAt: true });
 export const insertSocialPostSchema = createInsertSchema(socialPosts).omit({ id: true, createdAt: true });

@@ -52,7 +52,14 @@ import {
   Share2,
   Copy,
   Sparkles,
-  Calendar
+  Calendar,
+  Globe,
+  Palette,
+  Linkedin,
+  Facebook,
+  Instagram,
+  Twitter,
+  ExternalLink
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
@@ -78,6 +85,16 @@ export default function Dashboard() {
     specialties: "", // comma separated
     serviceAreas: "", // comma separated
     photoUrl: "",
+    landingHeroTitle: "",
+    landingHeroSubtitle: "",
+    landingStatsExperienceLabel: "Years Experience",
+    landingStatsSpecialtiesLabel: "Specialized Areas",
+    landingStatsSupportLabel: "Priority Support",
+    landingStatsPrivacyLabel: "Client Privacy",
+    socialLinkedIn: "",
+    socialFacebook: "",
+    socialInstagram: "",
+    socialX: "",
   });
 
   const { data: socialPosts, isLoading: isPostsLoading } = useQuery({
@@ -147,6 +164,16 @@ export default function Dashboard() {
         specialties: myProfile.specialties?.join(", ") || "",
         serviceAreas: myProfile.serviceAreas?.join(", ") || "",
         photoUrl: myProfile.photoUrl || "",
+        landingHeroTitle: myProfile.landingHeroTitle || "",
+        landingHeroSubtitle: myProfile.landingHeroSubtitle || "",
+        landingStatsExperienceLabel: myProfile.landingStatsExperienceLabel || "Years Experience",
+        landingStatsSpecialtiesLabel: myProfile.landingStatsSpecialtiesLabel || "Specialized Areas",
+        landingStatsSupportLabel: myProfile.landingStatsSupportLabel || "Priority Support",
+        landingStatsPrivacyLabel: myProfile.landingStatsPrivacyLabel || "Client Privacy",
+        socialLinkedIn: myProfile.socialLinkedIn || "",
+        socialFacebook: myProfile.socialFacebook || "",
+        socialInstagram: myProfile.socialInstagram || "",
+        socialX: myProfile.socialX || "",
       });
     }
   }, [myProfile]);
@@ -156,6 +183,7 @@ export default function Dashboard() {
     
     const apiData = {
       ...profileForm,
+      experienceYears: Number(profileForm.experienceYears),
       specialties: profileForm.specialties.split(",").map(s => s.trim()).filter(Boolean),
       serviceAreas: profileForm.serviceAreas.split(",").map(s => s.trim()).filter(Boolean),
     };
@@ -225,6 +253,7 @@ export default function Dashboard() {
             <TabsTrigger value="leads">Leads Management</TabsTrigger>
             <TabsTrigger value="appointments">Appointments</TabsTrigger>
             <TabsTrigger value="social">Social Media</TabsTrigger>
+            <TabsTrigger value="landing">Landing Page</TabsTrigger>
             <TabsTrigger value="profile">Profile Settings</TabsTrigger>
           </TabsList>
 
@@ -509,33 +538,65 @@ export default function Dashboard() {
               </div>
 
               {socialPosts && socialPosts.length > 0 ? (
-                <div className="grid gap-6 md:grid-cols-3">
-                  {socialPosts.map((post: any) => (
-                    <Card key={post.id} className="flex flex-col">
-                      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">{post.platform}</CardTitle>
-                        <Share2 className="h-4 w-4 text-muted-foreground" />
-                      </CardHeader>
-                      {post.imageUrl && (
-                        <div className="px-6 pt-2">
-                          <img 
-                            src={post.imageUrl} 
-                            alt={`${post.platform} post visual`} 
-                            className="w-full h-48 object-cover rounded-md border"
-                          />
-                        </div>
-                      )}
-                      <CardContent className="flex-1 mt-2">
-                        <p className="text-sm whitespace-pre-wrap">{post.content}</p>
-                      </CardContent>
-                      <CardContent className="pt-0 flex justify-end">
-                        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(post.content)}>
-                          <Copy className="h-4 w-4 mr-2" />
-                          Copy
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))}
+                <div className="space-y-8">
+                  <div className="grid gap-6 md:grid-cols-3">
+                    {socialPosts.map((post: any) => (
+                      <Card key={post.id} className="flex flex-col">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                          <CardTitle className="text-sm font-medium">{post.platform}</CardTitle>
+                          <Share2 className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        {post.imageUrl && (
+                          <div className="px-6 pt-2">
+                            <img 
+                              src={post.imageUrl} 
+                              alt={`${post.platform} post visual`} 
+                              className="w-full h-48 object-cover rounded-md border"
+                            />
+                          </div>
+                        )}
+                        <CardContent className="flex-1 mt-2">
+                          <p className="text-sm whitespace-pre-wrap">{post.content}</p>
+                        </CardContent>
+                        <CardContent className="pt-0 flex justify-end">
+                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(post.content)}>
+                            <Copy className="h-4 w-4 mr-2" />
+                            Copy
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Post Calendar</CardTitle>
+                      <CardDescription>Scheduled visibility for your social presence.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-7 gap-1 text-center mb-2">
+                        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                          <div key={day} className="text-xs font-bold text-muted-foreground py-2 uppercase tracking-tighter">{day}</div>
+                        ))}
+                      </div>
+                      <div className="grid grid-cols-7 gap-1">
+                        {Array.from({ length: 35 }).map((_, i) => {
+                          const day = i - 2; // Simple offset for demo
+                          const hasPost = [5, 12, 19].includes(day); // Mock post days
+                          return (
+                            <div key={i} className={`h-24 border rounded-md p-1 ${day <= 0 || day > 31 ? 'bg-slate-50 opacity-50' : 'bg-white'}`}>
+                              <span className="text-[10px] font-medium text-slate-400">{day > 0 && day <= 31 ? day : ''}</span>
+                              {hasPost && (
+                                <div className="mt-1 p-1 bg-primary/10 rounded text-[9px] text-primary font-bold border border-primary/20 truncate">
+                                  {socialPosts[Math.floor(Math.random() * socialPosts.length)].platform} Post
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </CardContent>
+                  </Card>
                 </div>
               ) : (
                 <Card className="bg-slate-50 border-dashed">
@@ -556,6 +617,157 @@ export default function Dashboard() {
                   You have reached your monthly limit of 3 social media posts.
                 </p>
               )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="landing">
+            <div className="grid gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Landing Page Customization</CardTitle>
+                  <CardDescription>Personalize how your public profile looks to potential clients.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleProfileSubmit} className="space-y-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <Label htmlFor="landingHeroTitle">Hero Title</Label>
+                        <Input 
+                          id="landingHeroTitle" 
+                          placeholder="e.g. Secure Your Financial Future"
+                          value={profileForm.landingHeroTitle}
+                          onChange={(e) => setProfileForm({...profileForm, landingHeroTitle: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="landingHeroSubtitle">Hero Subtitle</Label>
+                        <Input 
+                          id="landingHeroSubtitle" 
+                          placeholder="Short description under the title"
+                          value={profileForm.landingHeroSubtitle}
+                          onChange={(e) => setProfileForm({...profileForm, landingHeroSubtitle: e.target.value})}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6 pt-4">
+                      <div className="space-y-4">
+                        <h4 className="text-sm font-semibold flex items-center gap-2">
+                          <Palette className="w-4 h-4" />
+                          Statistics Labels
+                        </h4>
+                        <div className="space-y-2">
+                          <Label htmlFor="statsExp">Experience Label</Label>
+                          <Input 
+                            id="statsExp" 
+                            value={profileForm.landingStatsExperienceLabel}
+                            onChange={(e) => setProfileForm({...profileForm, landingStatsExperienceLabel: e.target.value})}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="statsSpec">Specialties Label</Label>
+                          <Input 
+                            id="statsSpec" 
+                            value={profileForm.landingStatsSpecialtiesLabel}
+                            onChange={(e) => setProfileForm({...profileForm, landingStatsSpecialtiesLabel: e.target.value})}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                        <h4 className="text-sm font-semibold flex items-center gap-2">
+                          <ShieldCheck className="w-4 h-4" />
+                          Trust Labels
+                        </h4>
+                        <div className="space-y-2">
+                          <Label htmlFor="statsSupport">Support Label</Label>
+                          <Input 
+                            id="statsSupport" 
+                            value={profileForm.landingStatsSupportLabel}
+                            onChange={(e) => setProfileForm({...profileForm, landingStatsSupportLabel: e.target.value})}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="statsPrivacy">Privacy Label</Label>
+                          <Input 
+                            id="statsPrivacy" 
+                            value={profileForm.landingStatsPrivacyLabel}
+                            onChange={(e) => setProfileForm({...profileForm, landingStatsPrivacyLabel: e.target.value})}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end pt-4">
+                      <Button type="submit" disabled={updateProfile.isPending}>
+                        {updateProfile.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save Customization
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Social Media Links</CardTitle>
+                  <CardDescription>Connect your professional social profiles.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleProfileSubmit} className="space-y-4">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Linkedin className="w-4 h-4 text-[#0A66C2]" />
+                          LinkedIn URL
+                        </Label>
+                        <Input 
+                          placeholder="https://linkedin.com/in/username"
+                          value={profileForm.socialLinkedIn}
+                          onChange={(e) => setProfileForm({...profileForm, socialLinkedIn: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Facebook className="w-4 h-4 text-[#1877F2]" />
+                          Facebook URL
+                        </Label>
+                        <Input 
+                          placeholder="https://facebook.com/username"
+                          value={profileForm.socialFacebook}
+                          onChange={(e) => setProfileForm({...profileForm, socialFacebook: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Instagram className="w-4 h-4 text-[#E4405F]" />
+                          Instagram URL
+                        </Label>
+                        <Input 
+                          placeholder="https://instagram.com/username"
+                          value={profileForm.socialInstagram}
+                          onChange={(e) => setProfileForm({...profileForm, socialInstagram: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Twitter className="w-4 h-4" />
+                          X (Twitter) URL
+                        </Label>
+                        <Input 
+                          placeholder="https://x.com/username"
+                          value={profileForm.socialX}
+                          onChange={(e) => setProfileForm({...profileForm, socialX: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex justify-end">
+                      <Button type="submit" disabled={updateProfile.isPending}>
+                        Save Social Links
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
 
