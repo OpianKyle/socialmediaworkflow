@@ -1,0 +1,77 @@
+Update your Replit submit handler to display the generated content
+1) Parse the response JSON
+
+Change your current success toast-only logic to:
+
+const response = await fetch("/api/n8n/replit", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(data),
+});
+
+const result = await response.json();
+
+if (!response.ok) {
+  throw new Error(result?.message || "Failed to trigger workflow");
+}
+
+toast({ title: "Success", description: "Content generated!" });
+
+// The data you pasted lives here:
+console.log(result.output.platform_posts);
+
+✅ How to render it (simple UI example)
+
+Create state:
+
+const [generated, setGenerated] = useState<any>(null);
+
+
+Inside success:
+
+setGenerated(result.output);
+
+
+Then render below the form:
+
+{generated && (
+  <div className="space-y-6 mt-8">
+    <h2 className="text-xl font-semibold text-slate-700">{generated.name}</h2>
+    <p className="text-slate-600">{generated.description}</p>
+
+    {Object.entries(generated.platform_posts).map(([platform, post]: any) => (
+      <Card key={platform} className="bg-white">
+        <CardHeader>
+          <CardTitle className="text-lg">{platform}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {"post" in post && <p className="text-slate-700 whitespace-pre-wrap">{post.post}</p>}
+          {"caption" in post && <p className="text-slate-700 whitespace-pre-wrap">{post.caption}</p>}
+          {post.hashtags && (
+            <p className="text-slate-500">
+              {post.hashtags.join(" ")}
+            </p>
+          )}
+          {post.call_to_action && (
+            <p className="text-slate-600 font-medium">CTA: {post.call_to_action}</p>
+          )}
+        </CardContent>
+      </Card>
+    ))}
+  </div>
+)}
+
+🔥 Small improvement: copy-to-clipboard button
+
+Users will want to copy the post text.
+
+For each platform card:
+
+<Button
+  type="button"
+  onClick={() => navigator.clipboard.writeText(post.post || post.caption || "")}
+>
+  Copy
+</Button>
+
+Quick sanity check

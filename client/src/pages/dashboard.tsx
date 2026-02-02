@@ -78,6 +78,9 @@ export default function Dashboard() {
   const updateProfile = useUpdateProfile();
   const { toast } = useToast();
   
+  const [generatedContent, setGeneratedContent] = useState<any>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  
   const [profileForm, setProfileForm] = useState({
     fullName: "",
     slug: "",
@@ -634,6 +637,8 @@ export default function Dashboard() {
                         className="space-y-6" 
                         onSubmit={async (e) => {
                           e.preventDefault();
+                          setIsGenerating(true);
+                          setGeneratedContent(null);
 
                           const formData = new FormData(e.currentTarget);
                           const data = Object.fromEntries(formData.entries()) as Record<string, string>;
@@ -645,24 +650,23 @@ export default function Dashboard() {
                               body: JSON.stringify(data),
                             });
 
-                            const text = await response.text();
-                            let result: any = null;
-
-                            try { result = JSON.parse(text); } catch {}
+                            const result = await response.json();
 
                             if (!response.ok) {
-                              throw new Error(result?.error || text || "Failed to trigger workflow");
+                              throw new Error(result?.message || result?.error || "Failed to trigger workflow");
                             }
 
-                            toast({ title: "Success", description: "Workflow triggered successfully!" });
-
-                            console.log("n8n result:", result ?? text);
+                            toast({ title: "Success", description: "Content generated!" });
+                            setGeneratedContent(result.output);
+                            console.log("n8n result:", result.output?.platform_posts);
                           } catch (err: any) {
                             toast({
                               title: "Error",
                               description: err?.message || "Could not connect to the webhook.",
                               variant: "destructive",
                             });
+                          } finally {
+                            setIsGenerating(false);
                           }
                         }}
                       >
@@ -699,11 +703,59 @@ export default function Dashboard() {
 
                         <Button 
                           type="submit" 
+                          disabled={isGenerating}
                           className="w-full bg-[#FF7F5E] hover:bg-[#FF7F5E]/90 text-white font-bold h-12 rounded-lg mt-4"
                         >
-                          Automatically Generate Social Media Content
+                          {isGenerating ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Generating...
+                            </>
+                          ) : (
+                            "Automatically Generate Social Media Content"
+                          )}
                         </Button>
                       </form>
+
+                      {generatedContent && (
+                        <div className="space-y-6 mt-8">
+                          <h2 className="text-xl font-semibold text-slate-700">{generatedContent.name}</h2>
+                          <p className="text-slate-600">{generatedContent.description}</p>
+
+                          {generatedContent.platform_posts && Object.entries(generatedContent.platform_posts).map(([platform, post]: [string, any]) => (
+                            <Card key={platform} className="bg-white">
+                              <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                                <CardTitle className="text-lg capitalize">{platform}</CardTitle>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(post.post || post.caption || "");
+                                    toast({ title: "Copied to clipboard" });
+                                  }}
+                                  data-testid={`button-copy-${platform}`}
+                                >
+                                  <Copy className="h-4 w-4 mr-2" />
+                                  Copy
+                                </Button>
+                              </CardHeader>
+                              <CardContent className="space-y-2">
+                                {"post" in post && <p className="text-slate-700 whitespace-pre-wrap">{post.post}</p>}
+                                {"caption" in post && <p className="text-slate-700 whitespace-pre-wrap">{post.caption}</p>}
+                                {post.hashtags && (
+                                  <p className="text-slate-500">
+                                    {Array.isArray(post.hashtags) ? post.hashtags.join(" ") : post.hashtags}
+                                  </p>
+                                )}
+                                {post.call_to_action && (
+                                  <p className="text-slate-600 font-medium">CTA: {post.call_to_action}</p>
+                                )}
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
 
