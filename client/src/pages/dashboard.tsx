@@ -638,7 +638,7 @@ export default function Dashboard() {
                           const data = Object.fromEntries(formData.entries());
                           
                           try {
-                            const response = await fetch("https://kairu24.app.n8n.cloud/webhook/replit", {
+                            const response = await fetch("/api/n8n/replit", {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
                               body: JSON.stringify(data)

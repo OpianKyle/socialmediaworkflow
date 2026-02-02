@@ -305,5 +305,21 @@ export async function registerRoutes(
     res.json(appointment);
   });
 
+  app.post("/api/n8n/replit", async (req, res) => {
+    try {
+      const r = await fetch("https://kairu24.app.n8n.cloud/webhook/replit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(req.body),
+      });
+
+      const text = await r.text();
+      res.status(r.status).send(text);
+    } catch (e) {
+      console.error("n8n proxy error:", e);
+      res.status(500).json({ success: false, error: "Failed to reach n8n" });
+    }
+  });
+
   return httpServer;
 }
