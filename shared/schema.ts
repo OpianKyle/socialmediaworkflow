@@ -38,6 +38,26 @@ export const brokerProfiles = pgTable("broker_profiles", {
   socialFacebook: text("social_facebook"),
   socialInstagram: text("social_instagram"),
   socialX: text("social_x"),
+  // V2 Customization
+  landingExpertiseTitle: text("landing_expertise_title"),
+  landingExpertiseSubtitle: text("landing_expertise_subtitle"),
+  landingSpecialtiesTitle: text("landing_specialties_title"),
+  landingSpecialtiesSubtitle: text("landing_specialties_subtitle"),
+  landingPhilosophyTitle: text("landing_philosophy_title"),
+  landingPhilosophySubtitle: text("landing_philosophy_subtitle"),
+  landingPhilosophyQuote: text("landing_philosophy_quote"),
+  landingServicesTitle: text("landing_services_title"),
+  landingServicesSubtitle: text("landing_services_subtitle"),
+  landingContactTitle: text("landing_contact_title"),
+  landingContactSubtitle: text("landing_contact_subtitle"),
+  // Layouts
+  layoutExpertiseImagePosition: text("layout_expertise_image_position", { enum: ["left", "right"] }).default("right"),
+  layoutPhilosophyImagePosition: text("layout_philosophy_image_position", { enum: ["left", "right"] }).default("left"),
+  layoutServicesImagePosition: text("layout_services_image_position", { enum: ["left", "right"] }).default("right"),
+  // Additional Images
+  expertiseImageUrl: text("expertise_image_url"),
+  philosophyImageUrl: text("philosophy_image_url"),
+  servicesImageUrl: text("services_image_url"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

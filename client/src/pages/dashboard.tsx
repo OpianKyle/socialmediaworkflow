@@ -96,6 +96,23 @@ export default function Dashboard() {
     socialFacebook: "",
     socialInstagram: "",
     socialX: "",
+    landingExpertiseTitle: "A Superior Standard of Service",
+    landingExpertiseSubtitle: "",
+    landingSpecialtiesTitle: "Specialized Ecosystems",
+    landingSpecialtiesSubtitle: "",
+    landingPhilosophyTitle: "The PrimeBroker Philosophy",
+    landingPhilosophySubtitle: "",
+    landingPhilosophyQuote: "",
+    landingServicesTitle: "Tailored Wealth Ecosystems",
+    landingServicesSubtitle: "Experience a frictionless journey toward your financial peak with our comprehensive service verticals.",
+    landingContactTitle: "Ready to Start?",
+    landingContactSubtitle: "Take the first step towards a more secure financial future with a personalized consultation.",
+    layoutExpertiseImagePosition: "right" as "left" | "right",
+    layoutPhilosophyImagePosition: "left" as "left" | "right",
+    layoutServicesImagePosition: "right" as "left" | "right",
+    expertiseImageUrl: "",
+    philosophyImageUrl: "",
+    servicesImageUrl: "",
   });
 
   const { data: socialPosts, isLoading: isPostsLoading } = useQuery({
@@ -175,6 +192,23 @@ export default function Dashboard() {
         socialFacebook: myProfile.socialFacebook || "",
         socialInstagram: myProfile.socialInstagram || "",
         socialX: myProfile.socialX || "",
+        landingExpertiseTitle: myProfile.landingExpertiseTitle || "A Superior Standard of Service",
+        landingExpertiseSubtitle: myProfile.landingExpertiseSubtitle || "",
+        landingSpecialtiesTitle: myProfile.landingSpecialtiesTitle || "Specialized Ecosystems",
+        landingSpecialtiesSubtitle: myProfile.landingSpecialtiesSubtitle || "",
+        landingPhilosophyTitle: myProfile.landingPhilosophyTitle || "The PrimeBroker Philosophy",
+        landingPhilosophySubtitle: myProfile.landingPhilosophySubtitle || "",
+        landingPhilosophyQuote: myProfile.landingPhilosophyQuote || "",
+        landingServicesTitle: myProfile.landingServicesTitle || "Tailored Wealth Ecosystems",
+        landingServicesSubtitle: myProfile.landingServicesSubtitle || "Experience a frictionless journey toward your financial peak with our comprehensive service verticals.",
+        landingContactTitle: myProfile.landingContactTitle || "Ready to Start?",
+        landingContactSubtitle: myProfile.landingContactSubtitle || "Take the first step towards a more secure financial future with a personalized consultation.",
+        layoutExpertiseImagePosition: (myProfile.layoutExpertiseImagePosition as "left" | "right") || "right",
+        layoutPhilosophyImagePosition: (myProfile.layoutPhilosophyImagePosition as "left" | "right") || "left",
+        layoutServicesImagePosition: (myProfile.layoutServicesImagePosition as "left" | "right") || "right",
+        expertiseImageUrl: myProfile.expertiseImageUrl || "",
+        philosophyImageUrl: myProfile.philosophyImageUrl || "",
+        servicesImageUrl: myProfile.servicesImageUrl || "",
       });
     }
   }, [myProfile]);
@@ -702,6 +736,167 @@ export default function Dashboard() {
                       <Button type="submit" disabled={updateProfile.isPending}>
                         {updateProfile.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Save Customization
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Section Content & Layout</CardTitle>
+                  <CardDescription>Customize specific sections of your landing page.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleProfileSubmit} className="space-y-8">
+                    {/* Expertise Section */}
+                    <div className="space-y-4 pb-6 border-b">
+                      <h3 className="font-bold flex items-center gap-2">
+                        <Briefcase className="w-5 h-5 text-primary" />
+                        Expertise Section
+                      </h3>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Section Title</Label>
+                          <Input 
+                            value={profileForm.landingExpertiseTitle}
+                            onChange={(e) => setProfileForm({...profileForm, landingExpertiseTitle: e.target.value})}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Image Position</Label>
+                          <div className="flex gap-2">
+                            <Button 
+                              type="button" 
+                              variant={profileForm.layoutExpertiseImagePosition === "left" ? "default" : "outline"}
+                              className="flex-1"
+                              onClick={() => setProfileForm({...profileForm, layoutExpertiseImagePosition: "left"})}
+                            >
+                              Left
+                            </Button>
+                            <Button 
+                              type="button" 
+                              variant={profileForm.layoutExpertiseImagePosition === "right" ? "default" : "outline"}
+                              className="flex-1"
+                              onClick={() => setProfileForm({...profileForm, layoutExpertiseImagePosition: "right"})}
+                            >
+                              Right
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Expertise Image URL</Label>
+                        <Input 
+                          placeholder="https://images.unsplash.com/..."
+                          value={profileForm.expertiseImageUrl}
+                          onChange={(e) => setProfileForm({...profileForm, expertiseImageUrl: e.target.value})}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Philosophy Section */}
+                    <div className="space-y-4 pb-6 border-b">
+                      <h3 className="font-bold flex items-center gap-2">
+                        <Star className="w-5 h-5 text-primary" />
+                        Philosophy Section
+                      </h3>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Philosophy Title</Label>
+                          <Input 
+                            value={profileForm.landingPhilosophyTitle}
+                            onChange={(e) => setProfileForm({...profileForm, landingPhilosophyTitle: e.target.value})}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Image Position</Label>
+                          <div className="flex gap-2">
+                            <Button 
+                              type="button" 
+                              variant={profileForm.layoutPhilosophyImagePosition === "left" ? "default" : "outline"}
+                              className="flex-1"
+                              onClick={() => setProfileForm({...profileForm, layoutPhilosophyImagePosition: "left"})}
+                            >
+                              Left
+                            </Button>
+                            <Button 
+                              type="button" 
+                              variant={profileForm.layoutPhilosophyImagePosition === "right" ? "default" : "outline"}
+                              className="flex-1"
+                              onClick={() => setProfileForm({...profileForm, layoutPhilosophyImagePosition: "right"})}
+                            >
+                              Right
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Philosophy Quote</Label>
+                        <Textarea 
+                          value={profileForm.landingPhilosophyQuote}
+                          onChange={(e) => setProfileForm({...profileForm, landingPhilosophyQuote: e.target.value})}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Philosophy Image URL</Label>
+                        <Input 
+                          placeholder="https://images.unsplash.com/..."
+                          value={profileForm.philosophyImageUrl}
+                          onChange={(e) => setProfileForm({...profileForm, philosophyImageUrl: e.target.value})}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Services Section */}
+                    <div className="space-y-4">
+                      <h3 className="font-bold flex items-center gap-2">
+                        <TrendingUp className="w-5 h-5 text-primary" />
+                        Services Section
+                      </h3>
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Services Title</Label>
+                          <Input 
+                            value={profileForm.landingServicesTitle}
+                            onChange={(e) => setProfileForm({...profileForm, landingServicesTitle: e.target.value})}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Image Position</Label>
+                          <div className="flex gap-2">
+                            <Button 
+                              type="button" 
+                              variant={profileForm.layoutServicesImagePosition === "left" ? "default" : "outline"}
+                              className="flex-1"
+                              onClick={() => setProfileForm({...profileForm, layoutServicesImagePosition: "left"})}
+                            >
+                              Left
+                            </Button>
+                            <Button 
+                              type="button" 
+                              variant={profileForm.layoutServicesImagePosition === "right" ? "default" : "outline"}
+                              className="flex-1"
+                              onClick={() => setProfileForm({...profileForm, layoutServicesImagePosition: "right"})}
+                            >
+                              Right
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Services Image URL</Label>
+                        <Input 
+                          placeholder="https://images.unsplash.com/..."
+                          value={profileForm.servicesImageUrl}
+                          onChange={(e) => setProfileForm({...profileForm, servicesImageUrl: e.target.value})}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end pt-4">
+                      <Button type="submit" disabled={updateProfile.isPending}>
+                        Save All Sections
                       </Button>
                     </div>
                   </form>

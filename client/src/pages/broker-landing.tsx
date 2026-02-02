@@ -253,54 +253,56 @@ export default function BrokerLanding() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-20">
             <h2 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6 tracking-tight">
-              A Superior Standard of <span className="text-primary">Service</span>
+              {broker.landingExpertiseTitle || "A Superior Standard of Service"}
             </h2>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              With over {broker.experienceYears} years of dedicated financial expertise, {broker.fullName} provides high-net-worth individuals with sophisticated wealth strategies.
+              {broker.landingExpertiseSubtitle || `With over ${broker.experienceYears} years of dedicated financial expertise, ${broker.fullName} provides high-net-worth individuals with sophisticated wealth strategies.`}
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="group border-white/5 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-background transition-all duration-500 shadow-none hover:shadow-2xl">
-              <CardHeader className="p-8">
-                <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-all">
-                  <ShieldCheck className="h-7 w-7 text-primary group-hover:text-white" />
-                </div>
-                <CardTitle className="text-2xl font-bold mb-3">Vetted Excellence</CardTitle>
-                <p className="text-muted-foreground">Certified expertise across {broker.serviceAreas?.join(', ') || 'multiple regions'}.</p>
-              </CardHeader>
-            </Card>
+          <div className={`grid md:grid-cols-2 gap-16 items-center mb-20 ${broker.layoutExpertiseImagePosition === 'left' ? '' : 'md:flex-row-reverse'}`}>
+             <div className={`${broker.layoutExpertiseImagePosition === 'left' ? 'order-1' : 'order-2'}`}>
+                <div className="grid gap-8">
+                  <Card className="group border-white/5 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-background transition-all duration-500 shadow-none hover:shadow-2xl">
+                    <CardHeader className="p-8">
+                      <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-all">
+                        <ShieldCheck className="h-7 w-7 text-primary group-hover:text-white" />
+                      </div>
+                      <CardTitle className="text-2xl font-bold mb-3">Vetted Excellence</CardTitle>
+                      <p className="text-muted-foreground">Certified expertise across {broker.serviceAreas?.join(', ') || 'multiple regions'}.</p>
+                    </CardHeader>
+                  </Card>
 
-            <Card className="group border-white/5 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-background transition-all duration-500 shadow-none hover:shadow-2xl">
-              <CardHeader className="p-8">
-                <div className="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-accent transition-all">
-                  <TrendingUp className="h-7 w-7 text-accent group-hover:text-white" />
+                  <Card className="group border-white/5 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-background transition-all duration-500 shadow-none hover:shadow-2xl">
+                    <CardHeader className="p-8">
+                      <div className="w-14 h-14 bg-accent/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-accent transition-all">
+                        <TrendingUp className="h-7 w-7 text-accent group-hover:text-white" />
+                      </div>
+                      <CardTitle className="text-2xl font-bold mb-3">Strategic Growth</CardTitle>
+                      <p className="text-muted-foreground">Tailored investment strategies focused on {broker.specialties?.[0] || 'long-term success'}.</p>
+                    </CardHeader>
+                  </Card>
                 </div>
-                <CardTitle className="text-2xl font-bold mb-3">Strategic Growth</CardTitle>
-                <p className="text-muted-foreground">Tailored investment strategies focused on {broker.specialties?.[0] || 'long-term success'}.</p>
-              </CardHeader>
-            </Card>
-
-            <Card className="group border-white/5 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-background transition-all duration-500 shadow-none hover:shadow-2xl">
-              <CardHeader className="p-8">
-                <div className="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-500 transition-all">
-                  <PieChart className="h-7 w-7 text-blue-600 group-hover:text-white" />
-                </div>
-                <CardTitle className="text-2xl font-bold mb-3">Holistic Insight</CardTitle>
-                <p className="text-muted-foreground">Comprehensive coverage for your personal and professional financial needs.</p>
-              </CardHeader>
-            </Card>
+             </div>
+             <div className={`${broker.layoutExpertiseImagePosition === 'left' ? 'order-2' : 'order-1'} relative group`}>
+                <div className="absolute -inset-4 bg-primary/10 rounded-[2rem] blur-3xl opacity-0 group-hover:opacity-100 transition duration-1000" />
+                <img 
+                  src={broker.expertiseImageUrl || "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"} 
+                  alt="Expertise" 
+                  className="relative rounded-3xl shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+             </div>
           </div>
         </div>
       </section>
 
-      {/* Specialties Detail */}
+      {/* Philosophy Section */}
       <section className="py-32 bg-slate-50 dark:bg-slate-950 overflow-hidden">
         <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-20 items-center">
-            <div className="space-y-10">
+          <div className={`grid lg:grid-cols-2 gap-20 items-center ${broker.layoutPhilosophyImagePosition === 'left' ? '' : 'lg:flex-row-reverse'}`}>
+            <div className={`space-y-10 ${broker.layoutPhilosophyImagePosition === 'left' ? 'order-2' : 'order-1'}`}>
               <h2 className="text-4xl md:text-5xl font-display font-bold tracking-tight">
-                Specialized <span className="text-primary">Ecosystems</span>
+                {broker.landingPhilosophyTitle || "The PrimeBroker Philosophy"}
               </h2>
               <div className="grid gap-6">
                 {broker.specialties?.map((spec, idx) => (
@@ -318,15 +320,15 @@ export default function BrokerLanding() {
                 ))}
               </div>
             </div>
-            <div className="relative">
+            <div className={`relative ${broker.layoutPhilosophyImagePosition === 'left' ? 'order-1' : 'order-2'}`}>
               <img 
-                src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" 
-                alt="Profile Content" 
+                src={broker.philosophyImageUrl || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"} 
+                alt="Philosophy" 
                 className="rounded-3xl shadow-2xl"
               />
-              <div className="absolute -bottom-8 -right-8 bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-2xl border border-slate-100 dark:border-white/5 max-w-xs">
+              <div className={`absolute -bottom-8 ${broker.layoutPhilosophyImagePosition === 'left' ? '-right-8' : '-left-8'} bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-2xl border border-slate-100 dark:border-white/5 max-w-xs`}>
                 <Quote className="w-10 h-10 text-primary opacity-20 mb-4" />
-                <p className="text-lg font-medium italic leading-relaxed mb-4">"{broker.bio.slice(0, 100)}..."</p>
+                <p className="text-lg font-medium italic leading-relaxed mb-4">"{broker.landingPhilosophyQuote || broker.bio.slice(0, 100) + '...'}"</p>
                 <p className="text-sm font-bold">{broker.fullName}</p>
                 <p className="text-xs text-muted-foreground">Advisor</p>
               </div>
@@ -335,11 +337,56 @@ export default function BrokerLanding() {
         </div>
       </section>
 
+      {/* Services Section */}
+      <section className="py-32 bg-background">
+        <div className="container mx-auto px-4">
+          <div className={`grid lg:grid-cols-2 gap-20 items-center ${broker.layoutServicesImagePosition === 'left' ? '' : 'lg:flex-row-reverse'}`}>
+            <div className={`space-y-10 ${broker.layoutServicesImagePosition === 'left' ? 'order-2' : 'order-1'}`}>
+              <div className="space-y-4">
+                <h2 className="text-4xl md:text-5xl font-display font-bold tracking-tight">
+                  {broker.landingServicesTitle || "Tailored Wealth Ecosystems"}
+                </h2>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  {broker.landingServicesSubtitle || "Experience a frictionless journey toward your financial peak with our comprehensive service verticals."}
+                </p>
+              </div>
+              <div className="grid gap-6">
+                {[
+                  { icon: Briefcase, title: "Wealth Accumulation", desc: "Aggressive growth strategies for capital expansion." },
+                  { icon: ShieldCheck, title: "Asset Protection", desc: "Bulletproof shielding for your hard-earned assets." },
+                  { icon: Users, title: "Legacy Planning", desc: "Intergenerational wealth wealth transfer and estate logic." }
+                ].map((service, idx) => (
+                  <div key={idx} className="group flex gap-6 p-6 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors border border-transparent hover:border-slate-100 dark:hover:border-white/5">
+                    <div className="mt-1 shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
+                        <service.icon className="h-6 w-6 text-primary group-hover:text-white transition-colors" />
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-xl mb-1">{service.title}</h3>
+                      <p className="text-muted-foreground leading-relaxed">{service.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className={`relative group ${broker.layoutServicesImagePosition === 'left' ? 'order-1' : 'order-2'}`}>
+              <div className="absolute -inset-4 bg-accent/10 rounded-[2rem] blur-3xl opacity-0 group-hover:opacity-100 transition duration-1000" />
+              <img 
+                src={broker.servicesImageUrl || "https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80"} 
+                alt="Services" 
+                className="relative rounded-[2.5rem] shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Contact Section */}
       <section className="py-32 bg-background border-t border-slate-100 dark:border-white/5">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl md:text-5xl font-display font-bold mb-8">Ready to <span className="text-primary">Start?</span></h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">Take the first step towards a more secure financial future with a personalized consultation.</p>
+          <h2 className="text-4xl md:text-5xl font-display font-bold mb-8">{broker.landingContactTitle || "Ready to Start?"}</h2>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">{broker.landingContactSubtitle || "Take the first step towards a more secure financial future with a personalized consultation."}</p>
           <div className="flex flex-col sm:flex-row justify-center gap-6">
              <Button size="lg" className="h-14 px-12 text-lg font-bold rounded-2xl shadow-xl" onClick={() => setBookingDialogOpen(true)}>
                Book Consultation
