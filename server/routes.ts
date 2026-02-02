@@ -6,7 +6,7 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { scrypt, randomBytes } from "crypto";
 import { promisify } from "util";
-import { insertAppointmentSchema } from "@shared/schema";
+import { insertAppointmentSchema, updateBrokerProfileSchema } from "@shared/schema";
 
 const scryptAsync = promisify(scrypt);
 
@@ -55,6 +55,7 @@ import { setupAuth } from "./auth";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import { openai } from "./openai";
+import { updateBrokerProfileSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,

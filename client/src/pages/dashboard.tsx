@@ -620,7 +620,7 @@ export default function Dashboard() {
                         {Array.from({ length: 35 }).map((_, i) => {
                           const day = i - 2; // Simple offset for demo
                           const hasPost = [5, 12, 19].includes(day); // Mock post days
-                          const randomPost = socialPosts[Math.floor(Math.random() * socialPosts.length)] as any;
+                          const randomPost = (socialPosts && Array.isArray(socialPosts) && socialPosts.length > 0) ? socialPosts[Math.floor(Math.random() * socialPosts.length)] : null;
                           return (
                             <div key={i} className={`h-24 border rounded-md p-1 ${day <= 0 || day > 31 ? 'bg-slate-50 opacity-50' : 'bg-white'}`}>
                               <span className="text-[10px] font-medium text-slate-400">{day > 0 && day <= 31 ? day : ''}</span>
