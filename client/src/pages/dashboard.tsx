@@ -613,24 +613,85 @@ export default function Dashboard() {
                 </div>
 
                 <div className="space-y-8">
-                  <Card className="overflow-hidden border-primary/20 bg-primary/5">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Sparkles className="h-5 w-5 text-primary" />
-                        Activate Workflow
-                      </CardTitle>
-                      <CardDescription>
-                        Complete this form to trigger your n8n social media automation workflow.
+                  <Card className="border-primary/20 bg-white">
+                    <CardHeader className="text-center">
+                      <CardTitle className="text-2xl font-normal text-slate-700">workflows.diy</CardTitle>
+                      <CardDescription className="space-y-4 pt-4">
+                        <p className="text-slate-600 font-medium">Welcome to the workflows.diy AI-Powered Assistant!</p>
+                        <p className="text-slate-500 text-sm leading-relaxed">
+                          This tool is designed to streamline and enhance your social media content creation process.
+                        </p>
+                        <p className="text-slate-500 text-sm leading-relaxed">
+                          Simply provide key inputs like a topic or title and an optional image, and our intelligent agent will generate engaging, platform-specific post descriptions tailored to your audience.
+                        </p>
+                        <p className="text-slate-500 text-sm leading-relaxed">
+                          Whether you're a marketer, business owner, or influencer, this assistant saves you time while delivering professional-quality content optimized for maximum impact.
+                        </p>
                       </CardDescription>
                     </CardHeader>
-                    <CardContent className="p-0">
-                      <iframe
-                        src="https://kairu24.app.n8n.cloud/form/3e762442-715e-47e1-a65e-ae92085857ae"
-                        width="100%"
-                        height="600"
-                        style={{ border: "none" }}
-                        title="n8n Activation Form"
-                      />
+                    <CardContent>
+                      <form 
+                        className="space-y-6" 
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          const formData = new FormData(e.currentTarget);
+                          const data = Object.fromEntries(formData.entries());
+                          
+                          try {
+                            const response = await fetch("https://kairu24.app.n8n.cloud/webhook-test/replit", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify(data)
+                            });
+                            
+                            if (response.ok) {
+                              toast({ title: "Success", description: "Workflow triggered successfully!" });
+                            } else {
+                              throw new Error("Failed to trigger workflow");
+                            }
+                          } catch (err) {
+                            toast({ title: "Error", description: "Could not connect to the webhook.", variant: "destructive" });
+                          }
+                        }}
+                      >
+                        <div className="space-y-2">
+                          <Label htmlFor="topic" className="text-slate-700 font-bold">Topic *</Label>
+                          <Input 
+                            id="topic" 
+                            name="topic" 
+                            required 
+                            placeholder="Provide a concise and clear title or main topic for your post"
+                            className="bg-slate-50 border-slate-200"
+                          />
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="keywords" className="text-slate-700 font-bold">Keywords or Hashtags (optional)</Label>
+                          <Input 
+                            id="keywords" 
+                            name="keywords" 
+                            placeholder="Include any specific keywords or hashtags you'd like the AI to use"
+                            className="bg-slate-50 border-slate-200"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="link" className="text-slate-700 font-bold">Link (optional)</Label>
+                          <Input 
+                            id="link" 
+                            name="link" 
+                            placeholder="Provide the URL of any product, service, form, support page"
+                            className="bg-slate-50 border-slate-200"
+                          />
+                        </div>
+
+                        <Button 
+                          type="submit" 
+                          className="w-full bg-[#FF7F5E] hover:bg-[#FF7F5E]/90 text-white font-bold h-12 rounded-lg mt-4"
+                        >
+                          Automatically Generate Social Media Content
+                        </Button>
+                      </form>
                     </CardContent>
                   </Card>
 
