@@ -60,7 +60,9 @@ import {
   Instagram,
   Twitter,
   ExternalLink,
-  ShieldCheck
+  ShieldCheck,
+  Briefcase,
+  Star
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api, buildUrl } from "@shared/routes";
@@ -572,7 +574,7 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {socialPosts && socialPosts.length > 0 ? (
+              {socialPosts && Array.isArray(socialPosts) && socialPosts.length > 0 ? (
                 <div className="space-y-8">
                   <div className="grid gap-6 md:grid-cols-3">
                     {socialPosts.map((post: any) => (
@@ -618,12 +620,13 @@ export default function Dashboard() {
                         {Array.from({ length: 35 }).map((_, i) => {
                           const day = i - 2; // Simple offset for demo
                           const hasPost = [5, 12, 19].includes(day); // Mock post days
+                          const randomPost = socialPosts[Math.floor(Math.random() * socialPosts.length)] as any;
                           return (
                             <div key={i} className={`h-24 border rounded-md p-1 ${day <= 0 || day > 31 ? 'bg-slate-50 opacity-50' : 'bg-white'}`}>
                               <span className="text-[10px] font-medium text-slate-400">{day > 0 && day <= 31 ? day : ''}</span>
-                              {hasPost && (
+                              {hasPost && randomPost && (
                                 <div className="mt-1 p-1 bg-primary/10 rounded text-[9px] text-primary font-bold border border-primary/20 truncate">
-                                  {socialPosts[Math.floor(Math.random() * socialPosts.length)].platform} Post
+                                  {randomPost.platform} Post
                                 </div>
                               )}
                             </div>
