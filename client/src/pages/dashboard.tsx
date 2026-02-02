@@ -634,23 +634,35 @@ export default function Dashboard() {
                         className="space-y-6" 
                         onSubmit={async (e) => {
                           e.preventDefault();
+
                           const formData = new FormData(e.currentTarget);
-                          const data = Object.fromEntries(formData.entries());
-                          
+                          const data = Object.fromEntries(formData.entries()) as Record<string, string>;
+
                           try {
                             const response = await fetch("/api/n8n/replit", {
                               method: "POST",
                               headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify(data)
+                              body: JSON.stringify(data),
                             });
-                            
-                            if (response.ok) {
-                              toast({ title: "Success", description: "Workflow triggered successfully!" });
-                            } else {
-                              throw new Error("Failed to trigger workflow");
+
+                            const text = await response.text();
+                            let result: any = null;
+
+                            try { result = JSON.parse(text); } catch {}
+
+                            if (!response.ok) {
+                              throw new Error(result?.error || text || "Failed to trigger workflow");
                             }
-                          } catch (err) {
-                            toast({ title: "Error", description: "Could not connect to the webhook.", variant: "destructive" });
+
+                            toast({ title: "Success", description: "Workflow triggered successfully!" });
+
+                            console.log("n8n result:", result ?? text);
+                          } catch (err: any) {
+                            toast({
+                              title: "Error",
+                              description: err?.message || "Could not connect to the webhook.",
+                              variant: "destructive",
+                            });
                           }
                         }}
                       >
