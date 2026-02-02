@@ -6,11 +6,51 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { scrypt, randomBytes } from "crypto";
 import { promisify } from "util";
-import { setupAuth } from "./auth";
-import { api } from "@shared/routes";
-import { z } from "zod";
 import { openai } from "./openai";
 import { insertAppointmentSchema, updateBrokerProfileSchema } from "@shared/schema";
+
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${buf.toString("hex")}.${salt}`;
+}
+
+async function seed() {
+  const admin = await storage.getUserByUsername("admin");
+  if (!admin) {
+    const password = await hashPassword("admin123");
+    await storage.createUser({
+      username: "admin",
+      password,
+      role: "admin"
+    });
+    console.log("Seeded admin user");
+  }
+
+  const broker = await storage.getUserByUsername("broker");
+  if (!broker) {
+    const password = await hashPassword("broker123");
+    const user = await storage.createUser({
+      username: "broker",
+      password,
+      role: "broker"
+    });
+    await storage.createBrokerProfile({
+        fullName: "John Broker",
+        slug: "john-broker",
+        bio: "Experienced financial advisor with over 10 years of experience.",
+        specialties: ["Investment", "Retirement Planning"],
+        experienceYears: 10,
+        serviceAreas: ["New York", "New Jersey"],
+        contactEmail: "john@broker.com",
+        contactPhone: "555-0123",
+        photoUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=John",
+    });
+    console.log("Seeded broker user");
+  }
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -70,28 +110,28 @@ export async function registerRoutes(
           // I will use a more robust check or simply rely on the fact that if it fails, it remains null.
           // Let's try one more specific variation that is commonly available in modern OpenAI SDKs.
           const imageResponse = await openai.images.generate({
-            model: "dall-e-3",
+          model: "dall-e-3",
+          prompt: p.visual_prompt,
+          n: 1,
+          size: "1024x1024",
+          quality: "standard",
+        });
+        imageUrl = imageResponse.data?.[0]?.url ?? null;
+      } catch (imgErr) {
+        console.error("Image generation error:", imgErr);
+        // If dall-e-3 fails, try dall-e-2 as a last resort with supported size
+        try {
+          const fallbackResponse = await openai.images.generate({
+            model: "dall-e-2",
             prompt: p.visual_prompt,
             n: 1,
             size: "1024x1024",
-            quality: "standard",
           });
-          imageUrl = imageResponse.data[0].url;
-        } catch (imgErr) {
-          console.error("Image generation error:", imgErr);
-          // If dall-e-3 fails, try dall-e-2 as a last resort with supported size
-          try {
-             const fallbackResponse = await openai.images.generate({
-               model: "dall-e-2",
-               prompt: p.visual_prompt,
-               n: 1,
-               size: "1024x1024",
-             });
-             imageUrl = fallbackResponse.data[0].url;
-          } catch (fallbackErr) {
-             console.error("Fallback image generation error:", fallbackErr);
-          }
+          imageUrl = fallbackResponse.data?.[0]?.url ?? null;
+        } catch (fallbackErr) {
+          console.error("Fallback image generation error:", fallbackErr);
         }
+      }
 
         const saved = await storage.createSocialPost({
           brokerId: profile.id,

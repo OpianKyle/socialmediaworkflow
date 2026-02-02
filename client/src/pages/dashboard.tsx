@@ -562,7 +562,7 @@ export default function Dashboard() {
                 </div>
                 <Button 
                   onClick={() => generatePosts.mutate()} 
-                  disabled={generatePosts.isPending || (socialPosts && socialPosts.length >= 3)}
+                  disabled={generatePosts.isPending || (!!socialPosts && Array.isArray(socialPosts) && socialPosts.length >= 3)}
                   className="hover-elevate active-elevate-2"
                 >
                   {generatePosts.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
