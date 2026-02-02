@@ -554,56 +554,85 @@ export default function Dashboard() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="social">
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
+            <TabsContent value="social">
+              <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h2 className="text-xl font-bold">Social Media Assistant</h2>
-                  <p className="text-sm text-muted-foreground">AI-generated content to help you stay active on social media.</p>
+                  <h2 className="text-2xl font-bold">Social Media Manager</h2>
+                  <p className="text-muted-foreground">Automate your social presence with AI and n8n.</p>
                 </div>
                 <Button 
                   onClick={() => generatePosts.mutate()} 
                   disabled={generatePosts.isPending || (socialPosts && socialPosts.length >= 3)}
+                  className="hover-elevate active-elevate-2"
                 >
-                  {generatePosts.isPending ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Sparkles className="mr-2 h-4 w-4" />
-                  )}
+                  {generatePosts.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                   Generate Monthly Posts
                 </Button>
               </div>
 
-              {socialPosts && Array.isArray(socialPosts) && socialPosts.length > 0 ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="space-y-8">
-                  <div className="grid gap-6 md:grid-cols-3">
-                    {socialPosts.map((post: any) => (
-                      <Card key={post.id} className="flex flex-col">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                          <CardTitle className="text-sm font-medium">{post.platform}</CardTitle>
-                          <Share2 className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        {post.imageUrl && (
-                          <div className="px-6 pt-2">
-                            <img 
-                              src={post.imageUrl} 
-                              alt={`${post.platform} post visual`} 
-                              className="w-full h-48 object-cover rounded-md border"
-                            />
-                          </div>
-                        )}
-                        <CardContent className="flex-1 mt-2">
-                          <p className="text-sm whitespace-pre-wrap">{post.content}</p>
-                        </CardContent>
-                        <CardContent className="pt-0 flex justify-end">
-                          <Button variant="ghost" size="sm" onClick={() => copyToClipboard(post.content)}>
-                            <Copy className="h-4 w-4 mr-2" />
-                            Copy
-                          </Button>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </div>
+                  {socialPosts && Array.isArray(socialPosts) && socialPosts.length > 0 ? (
+                    <div className="grid gap-6">
+                      {socialPosts.map((post: any) => (
+                        <Card key={post.id} className="flex flex-col">
+                          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">{post.platform}</CardTitle>
+                            <Share2 className="h-4 w-4 text-muted-foreground" />
+                          </CardHeader>
+                          {post.imageUrl && (
+                            <div className="px-6 pt-2">
+                              <img 
+                                src={post.imageUrl} 
+                                alt={`${post.platform} post visual`} 
+                                className="w-full h-48 object-cover rounded-md border"
+                              />
+                            </div>
+                          )}
+                          <CardContent className="flex-1 mt-2">
+                            <p className="text-sm whitespace-pre-wrap">{post.content}</p>
+                          </CardContent>
+                          <CardContent className="pt-0 flex justify-end">
+                            <Button variant="ghost" size="sm" onClick={() => copyToClipboard(post.content)}>
+                              <Copy className="h-4 w-4 mr-2" />
+                              Copy
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <Card className="flex flex-col items-center justify-center py-12 text-center">
+                      <Share2 className="h-12 w-12 text-muted-foreground mb-4 opacity-20" />
+                      <h3 className="text-lg font-semibold">No posts generated yet</h3>
+                      <p className="text-muted-foreground max-w-xs mx-auto mb-6">
+                        Generate your monthly 3 posts tailored to your broker profile and expertise.
+                      </p>
+                    </Card>
+                  )}
+                </div>
+
+                <div className="space-y-8">
+                  <Card className="overflow-hidden border-primary/20 bg-primary/5">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Sparkles className="h-5 w-5 text-primary" />
+                        Activate Workflow
+                      </CardTitle>
+                      <CardDescription>
+                        Complete this form to trigger your n8n social media automation workflow.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      <iframe
+                        src="https://kairu24.app.n8n.cloud/form/3e762442-715e-47e1-a65e-ae92085857ae"
+                        width="100%"
+                        height="600"
+                        style={{ border: "none" }}
+                        title="n8n Activation Form"
+                      />
+                    </CardContent>
+                  </Card>
 
                   <Card>
                     <CardHeader>
@@ -636,27 +665,8 @@ export default function Dashboard() {
                     </CardContent>
                   </Card>
                 </div>
-              ) : (
-                <Card className="bg-slate-50 border-dashed">
-                  <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                    <div className="bg-white p-4 rounded-full shadow-sm mb-4">
-                      <Sparkles className="h-8 w-8 text-primary" />
-                    </div>
-                    <CardTitle>No posts generated yet</CardTitle>
-                    <CardDescription className="max-w-xs mt-2">
-                      Click the button above to generate 3 professional posts tailored to your profile.
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              )}
-              
-              {socialPosts && socialPosts.length >= 3 && (
-                <p className="text-center text-xs text-muted-foreground">
-                  You have reached your monthly limit of 3 social media posts.
-                </p>
-              )}
-            </div>
-          </TabsContent>
+              </div>
+            </TabsContent>
 
           <TabsContent value="landing">
             <div className="grid gap-6">
